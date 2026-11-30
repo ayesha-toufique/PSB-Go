@@ -5,8 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 
 class AuthService {
-
-static const String baseUrl = 'https://storage-annuity-washstand.ngrok-free.dev';
+  static const String baseUrl =
+      'https://storage-annuity-washstand.ngrok-free.dev/api';
   Future<Map<String, dynamic>> register({
     required String name,
     required String email,
@@ -27,6 +27,7 @@ static const String baseUrl = 'https://storage-annuity-washstand.ngrok-free.dev'
         if (role == 'driver') 'licenseNo': licenseNo,
       }),
     );
+    print("URL====> $baseUrl/auth/register");
 
     final data = jsonDecode(response.body);
 
@@ -35,9 +36,7 @@ static const String baseUrl = 'https://storage-annuity-washstand.ngrok-free.dev'
       return data;
     }
 
-    throw Exception(
-      data['message'] ?? 'Registration failed',
-    );
+    throw Exception(data['message'] ?? 'Registration failed');
   }
 
   Future<Map<String, dynamic>> login({
@@ -47,12 +46,9 @@ static const String baseUrl = 'https://storage-annuity-washstand.ngrok-free.dev'
     final response = await http.post(
       Uri.parse('$baseUrl/auth/login'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'email': email.trim(),
-        'password': password,
-      }),
+      body: jsonEncode({'email': email.trim(), 'password': password}),
     );
-
+    print("URL====> $baseUrl/auth/login");
     final data = jsonDecode(response.body);
 
     if (response.statusCode == 200) {
@@ -67,10 +63,7 @@ static const String baseUrl = 'https://storage-annuity-washstand.ngrok-free.dev'
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.setString('token', data['token']);
-    await prefs.setString(
-      'user',
-      jsonEncode(data['user']),
-    );
+    await prefs.setString('user', jsonEncode(data['user']));
     await prefs.setBool('isLoggedIn', true);
   }
 
@@ -106,6 +99,7 @@ static const String baseUrl = 'https://storage-annuity-washstand.ngrok-free.dev'
         'Authorization': 'Bearer $token',
       },
     );
+    print("URL====> $baseUrl/auth/me");
 
     final data = jsonDecode(response.body);
 

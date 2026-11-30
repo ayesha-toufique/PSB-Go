@@ -12,7 +12,6 @@ class AnnouncementsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(AnnouncementController());
-
     final colors = Theme.of(context).colorScheme;
     final isDark =
         Theme.of(context).brightness == Brightness.dark;

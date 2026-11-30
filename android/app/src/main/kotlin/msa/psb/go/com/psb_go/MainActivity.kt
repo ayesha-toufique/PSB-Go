@@ -1,4 +1,4 @@
-package msa.psb.psb_go
+package msa.psb.go.com.psb_go
 
 import io.flutter.embedding.android.FlutterActivity
 

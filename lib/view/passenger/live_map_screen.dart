@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../constants/app_colors.dart';
 import '../../models/route_model.dart';
@@ -78,53 +80,21 @@ class LiveMapScreen extends StatelessWidget {
                                 : AppColors.lightBorder,
                           ),
                         ),
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: CustomPaint(
-                                painter: _MapPlaceholderPainter(
-                                  isDark: isDark,
-                                ),
-                              ),
-                            ),
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: colors.surface.withOpacity(0.94),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.map_outlined,
-                                      size: 36,
-                                      color: AppColors.brandRed,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      'Map integration coming next',
-                                      style: TextStyle(
-                                        color: colors.onSurface,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'Real GPS coordinates are required',
-                                      style: TextStyle(
-                                        color: colors.onSurface
-                                            .withOpacity(0.6),
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                        child:  FlutterMap(
+    options: MapOptions(
+      initialCenter: LatLng(51.509364, -0.128928), // Center the map over London, UK
+      initialZoom: 9.2,
+    ),
+    children: [
+      TileLayer( // Bring your own tiles
+        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', // For demonstration only
+        userAgentPackageName: 'msa.psb.go.com', // Add your app identifier
+        // And many more recommended properties!
+      ),
+      MarkerLayer(markers: [],)
+
+    ],
+  ),
                       ),
                     ),
 
@@ -353,54 +323,5 @@ class LiveMapScreen extends StatelessWidget {
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.all(14),
     );
-  }
-}
-
-class _MapPlaceholderPainter extends CustomPainter {
-  final bool isDark;
-
-  _MapPlaceholderPainter({required this.isDark});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final roadPaint = Paint()
-      ..color = isDark
-          ? Colors.white.withOpacity(0.08)
-          : Colors.white.withOpacity(0.9)
-      ..strokeWidth = 12
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final routePaint = Paint()
-      ..color = AppColors.brandRed
-      ..strokeWidth = 4
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final road1 = Path()
-      ..moveTo(0, size.height * 0.25)
-      ..lineTo(size.width * 0.4, size.height * 0.4)
-      ..lineTo(size.width, size.height * 0.2);
-
-    final road2 = Path()
-      ..moveTo(size.width * 0.2, 0)
-      ..lineTo(size.width * 0.5, size.height)
-      ..lineTo(size.width * 0.8, size.height * 0.6);
-
-    canvas.drawPath(road1, roadPaint);
-    canvas.drawPath(road2, roadPaint);
-
-    final routePath = Path()
-      ..moveTo(size.width * 0.2, size.height * 0.75)
-      ..lineTo(size.width * 0.42, size.height * 0.55)
-      ..lineTo(size.width * 0.65, size.height * 0.48)
-      ..lineTo(size.width * 0.82, size.height * 0.22);
-
-    canvas.drawPath(routePath, routePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MapPlaceholderPainter oldDelegate) {
-    return oldDelegate.isDark != isDark;
   }
 }
