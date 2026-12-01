@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:psb_go/routes/app_routes.dart';
-class RouteDetailsScreen extends StatelessWidget {
+import 'package:flutter_map/flutter_map.dart';
+
+import 'package:psb_go/controllers/driver/route_details_controller.dart';
+
+class RouteDetailsScreen extends GetView<RouteDetailsController> {
   final String routeCode;
 
-  // Next screen ko connect karne ke liye
   final WidgetBuilder? nextScreenBuilder;
 
   const RouteDetailsScreen({
@@ -17,147 +19,16 @@ class RouteDetailsScreen extends StatelessWidget {
   static const Color primaryColor = Color(0xFF00B995);
   static const Color backgroundColor = Color(0xFFEAF8FC);
 
-  // Route information
-  static const Map<String, Map<String, dynamic>> routeData = {
-    'R1': {
-      'start': 'Khokharapar 04',
-      'end': 'Dockyard',
-      'distance': '31 KM',
-      'stops': 18,
-    },
-    'R2': {
-      'start': 'North Karachi',
-      'end': 'Korangi Crossing',
-      'distance': '31 KM',
-      'stops': 15,
-    },
-    'R3': {
-      'start': 'North Karachi',
-      'end': 'Nasir Jump',
-      'distance': '32 KM',
-      'stops': 13,
-    },
-    'R4': {
-      'start': 'North Karachi',
-      'end': 'Keamari',
-      'distance': '26 KM',
-      'stops': 14,
-    },
-    'R5': {
-      'start': 'Surjani',
-      'end': 'Masroor',
-      'distance': '28.2 KM',
-      'stops': 8,
-    },
-    'R6': {
-      'start': 'Gulshan-e-Bihar Orangi Town',
-      'end': 'Singer Chowrangi',
-      'distance': '29.6 KM',
-      'stops': 16,
-    },
-    'R7': {
-      'start': 'Mosamiyat',
-      'end': 'Gulshan-e-Ghazi',
-      'distance': 'Not available',
-      'stops': 10,
-    },
-    'R8': {
-      'start': 'Yousuf Goth',
-      'end': 'Tower',
-      'distance': '17 KM',
-      'stops': 13,
-    },
-    'R9': {
-      'start': 'Gulshan-e-Hadeed',
-      'end': 'Tower',
-      'distance': '48 KM',
-      'stops': 18,
-    },
-    'R10': {
-      'start': 'Numaish',
-      'end': 'Ibrahim Hyderi',
-      'distance': '30 KM',
-      'stops': 15,
-    },
-    'R11': {
-      'start': 'Mera Naka',
-      'end': 'Ziauddin Hospital',
-      'distance': '21 KM',
-      'stops': 11,
-    },
-    'R12': {
-      'start': 'Memon Goth',
-      'end': 'Saddar Lucky Star',
-      'distance': '36 KM',
-      'stops': 15,
-    },
-    'R13': {
-      'start': 'Hawksbay',
-      'end': 'Tower',
-      'distance': '19 KM',
-      'stops': 10,
-    },
-    'R14': {
-      'start': 'Maymar',
-      'end': 'Tower',
-      'distance': '29 KM',
-      'stops': 16,
-    },
-    'EV1': {
-      'start': 'CMH Malir Cantt',
-      'end': 'Dolmen Mall',
-      'distance': '41 KM',
-      'stops': 18,
-    },
-    'EV2': {
-      'start': 'Bahria Town',
-      'end': 'Malir Halt',
-      'distance': '44 KM',
-      'stops': 8,
-    },
-    'EV3': {
-      'start': 'Quaid-e-Azam Square Malir Cantt',
-      'end': 'Numaish',
-      'distance': '23 KM',
-      'stops': 16,
-    },
-    'EV4': {
-      'start': 'Bahria Town',
-      'end': 'Ayesha Manzil',
-      'distance': '58 KM',
-      'stops': 10,
-    },
-    'EV5': {
-      'start': 'DHA City',
-      'end': 'Sohrab Goth',
-      'distance': '48 KM',
-      'stops': 10,
-    },
-    'DD01': {
-      'start': 'Model Colony',
-      'end': 'Tower',
-      'distance': '24 KM',
-      'stops': 14,
-    },
-  };
-
   @override
   Widget build(BuildContext context) {
-    final route = routeData[routeCode];
+    final c = controller;
 
-    if (route == null) {
-      return Scaffold(
-        backgroundColor: backgroundColor,
-        body: Center(
-          child: Text('Route $routeCode details not found'),
-        ),
-      );
-    }
+    final routeMap = c.routeMap;
 
     return Scaffold(
       backgroundColor: backgroundColor,
 
-      // Bottom Buttons
+      // Bottom buttons
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -169,15 +40,12 @@ class RouteDetailsScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-
-              // View Live Tracking Button
+              // View Live Tracking
               SizedBox(
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed: () {
-                     Get.toNamed(AppRoutes.LiveTracking);
-                  },
+                  onPressed: c.openLiveTracking,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryColor,
                     foregroundColor: Colors.white,
@@ -198,17 +66,16 @@ class RouteDetailsScreen extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // Continue Button
+              // Continue
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: OutlinedButton(
                   onPressed: () {
-                    if (nextScreenBuilder != null) {
-                      Get.to(() => nextScreenBuilder!);
-                    } else {
-                      Get.snackbar('Now', 'Next screen will be connected',);
-                    }
+                    c.continueToNext(
+                      context,
+                      nextScreenBuilder,
+                    );
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: darkBlue,
@@ -247,7 +114,6 @@ class RouteDetailsScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-
             // Header
             Padding(
               padding: const EdgeInsets.symmetric(
@@ -257,9 +123,7 @@ class RouteDetailsScreen extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
-                    onPressed: () {
-                      Get.back();
-                    },
+                    onPressed: c.goBack,
                     icon: const Icon(
                       Icons.arrow_back,
                       color: darkBlue,
@@ -283,7 +147,7 @@ class RouteDetailsScreen extends StatelessWidget {
               ),
             ),
 
-            // Route Details Content
+            // Route details content
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -292,8 +156,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-
-                    // Selected Route Card
+                    // Selected route card
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
@@ -325,7 +188,7 @@ class RouteDetailsScreen extends StatelessWidget {
                                   CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Route $routeCode',
+                                  'Route ${c.routeCode}',
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -336,7 +199,7 @@ class RouteDetailsScreen extends StatelessWidget {
                                 const SizedBox(height: 5),
 
                                 Text(
-                                  '${route['start']} → ${route['end']}',
+                                  '${c.startPoint} → ${c.endPoint}',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     color: darkBlue,
@@ -357,13 +220,13 @@ class RouteDetailsScreen extends StatelessWidget {
 
                     const SizedBox(height: 18),
 
-                    // Distance and Stops Cards
+                    // Distance and stops
                     Row(
                       children: [
                         Expanded(
                           child: _buildInfoCard(
                             title: 'Total Distance',
-                            value: route['distance'].toString(),
+                            value: c.distance,
                           ),
                         ),
 
@@ -372,23 +235,16 @@ class RouteDetailsScreen extends StatelessWidget {
                         Expanded(
                           child: _buildInfoCard(
                             title: 'Total Stops',
-                            value: route['stops'].toString(),
+                            value: c.totalStops.toString(),
                           ),
                         ),
                       ],
                     ),
 
-                    // Map Placeholder
-                    const SizedBox(height: 85),
+                    const SizedBox(height: 20),
 
-                    Container(
-                      width: double.infinity,
-                      height: 155,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDCEBF0),
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                    ),
+                    // Route map
+                    _buildRouteMap(c),
 
                     const SizedBox(height: 30),
                   ],
@@ -401,7 +257,176 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  // Information Card
+  // Route map
+  Widget _buildRouteMap(
+    RouteDetailsController c,
+  ) {
+    final routeMap = c.routeMap;
+
+    if (routeMap == null || routeMap.points.isEmpty) {
+      return Container(
+        height: 180,
+        width: double.infinity,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFFDCEBF0),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Text(
+          'Route map not available',
+          style: TextStyle(
+            color: darkBlue,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      height: 180,
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Stack(
+        children: [
+          FlutterMap(
+            mapController: c.mapController,
+            options: MapOptions(
+              initialCenter: routeMap.points.first,
+              initialZoom: c.mapZoom,
+              minZoom: 5,
+              maxZoom: 18,
+            ),
+            children: [
+              // OpenStreetMap
+              TileLayer(
+                urlTemplate:
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.example.psb_go',
+              ),
+
+              // Route line
+              PolylineLayer(
+                polylines: [
+                  Polyline(
+                    points: routeMap.points,
+                    strokeWidth: 4,
+                    color: primaryColor,
+                  ),
+                ],
+              ),
+
+              // Route markers
+              MarkerLayer(
+                markers: [
+                  // Start marker
+                  Marker(
+                    point: routeMap.points.first,
+                    width: 35,
+                    height: 35,
+                    child: const Icon(
+                      Icons.location_on,
+                      color: Colors.green,
+                      size: 32,
+                    ),
+                  ),
+
+                  // End marker
+                  Marker(
+                    point: routeMap.points.last,
+                    width: 35,
+                    height: 35,
+                    child: const Icon(
+                      Icons.location_on,
+                      color: Colors.red,
+                      size: 32,
+                    ),
+                  ),
+
+                  // Bus stops
+                  ...routeMap.stopPoints.map(
+                    (point) => Marker(
+                      point: point,
+                      width: 18,
+                      height: 18,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: primaryColor,
+                            width: 3,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              // Map attribution
+              const RichAttributionWidget(
+                attributions: [
+                  TextSourceAttribution(
+                    'OpenStreetMap contributors',
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          // Zoom buttons
+          Positioned(
+            right: 8,
+            top: 8,
+            child: Column(
+              children: [
+                _mapZoomButton(
+                  icon: Icons.add,
+                  onTap: c.zoomIn,
+                ),
+
+                const SizedBox(height: 6),
+
+                _mapZoomButton(
+                  icon: Icons.remove,
+                  onTap: c.zoomOut,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Zoom button
+  Widget _mapZoomButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      elevation: 3,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          height: 34,
+          width: 34,
+          child: Icon(
+            icon,
+            color: darkBlue,
+            size: 22,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Information card
   Widget _buildInfoCard({
     required String title,
     required String value,
@@ -430,6 +455,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
           Text(
             value,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 21,
               fontWeight: FontWeight.bold,

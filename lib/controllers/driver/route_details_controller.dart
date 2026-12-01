@@ -1,9 +1,12 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 
 import 'package:psb_go/models/route_model.dart';
 import 'package:psb_go/routes/app_routes.dart';
+import 'package:psb_go/data/map_dummy_data.dart';
+import 'package:psb_go/models/map_model.dart';
 
 class RouteDetailsController extends GetxController {
   final String routeCode;
@@ -14,6 +17,38 @@ class RouteDetailsController extends GetxController {
     required this.route,
   });
 
+  // Map controller
+final MapController mapController = MapController();
+
+// Initial zoom
+double mapZoom = 13;
+
+// Selected route ka map data
+RouteMapModel? get routeMap {
+  return RouteMapDummyData.getRoute(routeCode);
+}
+
+// Zoom in
+void zoomIn() {
+  if (mapZoom < 18) {
+    mapZoom++;
+    mapController.move(
+      mapController.camera.center,
+      mapZoom,
+    );
+  }
+}
+
+// Zoom out
+void zoomOut() {
+  if (mapZoom > 5) {
+    mapZoom--;
+    mapController.move(
+      mapController.camera.center,
+      mapZoom,
+    );
+  }
+}
   // Temporary hardcoded distance
   // Backend connect hone par yahan se remove kar dena
   final Map<String, String> routeDistances = {
