@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -13,8 +12,7 @@ class AnnouncementsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(AnnouncementController());
     final colors = Theme.of(context).colorScheme;
-    final isDark =
-        Theme.of(context).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: isDark
@@ -33,10 +31,7 @@ class AnnouncementsScreen extends StatelessWidget {
         ),
         leading: IconButton(
           onPressed: Get.back,
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: colors.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: colors.onSurface),
         ),
       ),
       body: Obx(() {
@@ -80,8 +75,7 @@ class AnnouncementsScreen extends StatelessWidget {
                       ),
                       filled: true,
                       fillColor: colors.surface,
-                      contentPadding:
-                          const EdgeInsets.symmetric(vertical: 15),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 15),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide(
@@ -115,26 +109,10 @@ class AnnouncementsScreen extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        _filterChip(
-                          controller,
-                          'All',
-                          'all',
-                        ),
-                        _filterChip(
-                          controller,
-                          'Updates',
-                          'info',
-                        ),
-                        _filterChip(
-                          controller,
-                          'Warnings',
-                          'warning',
-                        ),
-                        _filterChip(
-                          controller,
-                          'Urgent',
-                          'urgent',
-                        ),
+                        _filterChip(controller, 'All', 'all'),
+                        _filterChip(controller, 'Updates', 'info'),
+                        _filterChip(controller, 'Warnings', 'warning'),
+                        _filterChip(controller, 'Urgent', 'urgent'),
                       ],
                     ),
                   ),
@@ -143,12 +121,7 @@ class AnnouncementsScreen extends StatelessWidget {
             ),
 
             // ANNOUNCEMENT LIST
-            Expanded(
-              child: _buildAnnouncementList(
-                controller,
-                colors,
-              ),
-            ),
+            Expanded(child: _buildAnnouncementList(controller, colors)),
           ],
         );
       }),
@@ -161,8 +134,7 @@ class AnnouncementsScreen extends StatelessWidget {
     String value,
   ) {
     return Obx(() {
-      final isSelected =
-          controller.selectedFilter.value == value;
+      final isSelected = controller.selectedFilter.value == value;
 
       return Padding(
         padding: const EdgeInsets.only(right: 9),
@@ -178,9 +150,7 @@ class AnnouncementsScreen extends StatelessWidget {
                 : AppColors.grey.withOpacity(0.4),
           ),
           labelStyle: TextStyle(
-            color: isSelected
-                ? Colors.white
-                : Get.theme.colorScheme.onSurface,
+            color: isSelected ? Colors.white : Get.theme.colorScheme.onSurface,
             fontWeight: FontWeight.w600,
             fontSize: 12,
           ),
@@ -196,9 +166,7 @@ class AnnouncementsScreen extends StatelessWidget {
   ) {
     if (controller.isLoading.value) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.brandRed,
-        ),
+        child: CircularProgressIndicator(color: AppColors.brandRed),
       );
     }
 
@@ -274,16 +242,11 @@ class AnnouncementsScreen extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(18, 5, 18, 25),
         itemCount: items.length,
-        separatorBuilder: (_, __) =>
-            const SizedBox(height: 13),
+        separatorBuilder: (_, __) => const SizedBox(height: 13),
         itemBuilder: (context, index) {
           final announcement = items[index];
 
-          return _announcementCard(
-            context,
-            announcement,
-            colors,
-          );
+          return _announcementCard(context, announcement, colors);
         },
       ),
     );
@@ -298,19 +261,13 @@ class AnnouncementsScreen extends StatelessWidget {
 
     return InkWell(
       borderRadius: BorderRadius.circular(18),
-      onTap: () => _showDetails(
-        context,
-        announcement,
-        colors,
-      ),
+      onTap: () => _showDetails(context, announcement, colors),
       child: Container(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: typeColor.withOpacity(0.25),
-          ),
+          border: Border.all(color: typeColor.withOpacity(0.25)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.03),
@@ -343,11 +300,7 @@ class AnnouncementsScreen extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                Icon(
-                  _typeIcon(announcement.type),
-                  color: typeColor,
-                  size: 21,
-                ),
+                Icon(_typeIcon(announcement.type), color: typeColor, size: 21),
               ],
             ),
             const SizedBox(height: 13),
@@ -419,9 +372,7 @@ class AnnouncementsScreen extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Expanded(
@@ -436,10 +387,7 @@ class AnnouncementsScreen extends StatelessWidget {
             ),
             IconButton(
               onPressed: Get.back,
-              icon: Icon(
-                Icons.close,
-                color: colors.onSurface,
-              ),
+              icon: Icon(Icons.close, color: colors.onSurface),
             ),
           ],
         ),
@@ -544,9 +492,7 @@ class AnnouncementsScreen extends StatelessWidget {
     final month = localDate.month.toString().padLeft(2, '0');
     final year = localDate.year;
 
-    final hour = localDate.hour % 12 == 0
-        ? 12
-        : localDate.hour % 12;
+    final hour = localDate.hour % 12 == 0 ? 12 : localDate.hour % 12;
     final minute = localDate.minute.toString().padLeft(2, '0');
     final period = localDate.hour >= 12 ? 'PM' : 'AM';
 

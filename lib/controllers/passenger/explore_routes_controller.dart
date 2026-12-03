@@ -1,4 +1,3 @@
-
 import 'package:get/get.dart';
 
 import '../../models/route_model.dart';
@@ -30,8 +29,7 @@ class ExploreRoutesController extends GetxController {
       routes.assignAll(result);
       filterRoutes(searchQuery.value);
     } catch (e) {
-      errorMessage.value =
-          e.toString().replaceFirst('Exception: ', '');
+      errorMessage.value = e.toString().replaceFirst('Exception: ', '');
     } finally {
       isLoading.value = false;
     }

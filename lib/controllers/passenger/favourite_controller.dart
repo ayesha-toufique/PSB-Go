@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:get/get.dart';
@@ -87,10 +86,7 @@ class FavouriteController extends GetxController {
         'description': route.description,
         'stops': route.stops.map((stop) {
           return {
-            'stopId': {
-              '_id': stop.id,
-              'name': stop.name,
-            },
+            'stopId': {'_id': stop.id, 'name': stop.name},
             'order': stop.order,
           };
         }).toList(),

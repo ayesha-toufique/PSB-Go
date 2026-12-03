@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
@@ -8,6 +7,7 @@ import '../../constants/app_colors.dart';
 import '../../models/route_model.dart';
 import '../../controllers/passenger/favourite_controller.dart';
 import '../../routes/app_routes.dart';
+
 class LiveMapScreen extends StatelessWidget {
   const LiveMapScreen({super.key});
 
@@ -16,10 +16,28 @@ class LiveMapScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final args = Get.arguments as Map<String, dynamic>;
-    final route = args['route'] as RouteModel;
-    final pickup = args['pickup'] as RouteStop;
-    final dropoff = args['dropoff'] as RouteStop;
+    final arguments = Get.arguments;
+    if (arguments is! Map ||
+        arguments['route'] is! RouteModel ||
+        arguments['pickup'] is! RouteStop ||
+        arguments['dropoff'] is! RouteStop) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Live Map')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Choose a route, pickup point and drop-off point to view your journey.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final route = arguments['route'] as RouteModel;
+    final pickup = arguments['pickup'] as RouteStop;
+    final dropoff = arguments['dropoff'] as RouteStop;
     final favouriteController = Get.find<FavouriteController>();
     return Scaffold(
       backgroundColor: isDark
@@ -30,10 +48,7 @@ class LiveMapScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           onPressed: Get.back,
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: colors.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: colors.onSurface),
         ),
         title: Text(
           'Live Map',
@@ -44,18 +59,15 @@ class LiveMapScreen extends StatelessWidget {
           ),
         ),
         actions: [
-  IconButton(
-    tooltip: 'Favourite Routes',
-    onPressed: () {
-      Get.toNamed(AppRoutes.favourites);
-    },
-    icon: Icon(
-      Icons.favorite_rounded,
-      color: AppColors.brandRed,
-    ),
-  ),
-  const SizedBox(width: 8),
-],
+          IconButton(
+            tooltip: 'Favourite Routes',
+            onPressed: () {
+              Get.toNamed(AppRoutes.favourites);
+            },
+            icon: Icon(Icons.favorite_rounded, color: AppColors.brandRed),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SafeArea(
         child: Column(
@@ -80,21 +92,20 @@ class LiveMapScreen extends StatelessWidget {
                                 : AppColors.lightBorder,
                           ),
                         ),
-                        child:  FlutterMap(
-    options: MapOptions(
-      initialCenter: LatLng(51.509364, -0.128928), // Center the map over London, UK
-      initialZoom: 9.2,
-    ),
-    children: [
-      TileLayer( // Bring your own tiles
-        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', // For demonstration only
-        userAgentPackageName: 'msa.psb.go.com', // Add your app identifier
-        // And many more recommended properties!
-      ),
-      MarkerLayer(markers: [],)
+                        child: FlutterMap(
+                          options: MapOptions(
+                            initialCenter: LatLng(24.8607, 67.0011),
+                            initialZoom: 11,
+                          ),
+                          children: [
+                            TileLayer(
+                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName: 'msa.psb.go.com',
+                            ),
+                            MarkerLayer(markers: []),
+                          ],
+                        ),
 
-    ],
-  ),
                       ),
                     ),
 
@@ -190,23 +201,22 @@ class LiveMapScreen extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                  child: Obx(() {
-                    final isSaved =
-                        favouriteController.isFavourite(route.id);
+                    child: Obx(() {
+                      final isSaved = favouriteController.isFavourite(route.id);
 
-                    return _bottomFeature(
-                      icon: isSaved
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      title: 'Favourite',
-                      value: isSaved ? 'Saved' : 'Save route',
-                      colors: colors,
-                      onTap: () {
-                        favouriteController.toggleFavourite(route);
-                      },
-                    );
-                  }),
-                ),
+                      return _bottomFeature(
+                        icon: isSaved
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        title: 'Favourite',
+                        value: isSaved ? 'Saved' : 'Save route',
+                        colors: colors,
+                        onTap: () {
+                          favouriteController.toggleFavourite(route);
+                        },
+                      );
+                    }),
+                  ),
                   Expanded(
                     child: _bottomFeature(
                       icon: Icons.people_outline_rounded,
@@ -277,18 +287,11 @@ class LiveMapScreen extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: 5,
-          horizontal: 2,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: AppColors.brandRed,
-              size: 23,
-            ),
+            Icon(icon, color: AppColors.brandRed, size: 23),
             const SizedBox(height: 7),
             Text(
               title,
