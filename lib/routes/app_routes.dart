@@ -18,5 +18,7 @@ class AppRoutes {
   static const driverLiveTracking = '/driver-live-tracking';
   static const LiveTracking = '/live-tracking';
   static const StatusUpdate = '/status-update';
+  static const passengerprofile = '/passenger-profile';
+static const journeyStart = '/journey-start';
 
 }

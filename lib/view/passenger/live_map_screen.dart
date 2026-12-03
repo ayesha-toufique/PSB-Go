@@ -92,40 +92,20 @@ class LiveMapScreen extends StatelessWidget {
                                 : AppColors.lightBorder,
                           ),
                         ),
-<<<<<<< Updated upstream
-                        child:  FlutterMap(
-    options: MapOptions(
-      initialCenter: LatLng(51.509364, -0.128928), // Center the map over London, UK
-      initialZoom: 9.2,
-    ),
-    children: [
-      TileLayer( // Bring your own tiles
-        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', // For demonstration only
-        userAgentPackageName: 'msa.psb.go.com', // Add your app identifier
-        // And many more recommended properties!
-      ),
-
-    ],
-  ),
-=======
                         child: FlutterMap(
-                          options: MapOptions(
-                            initialCenter: LatLng(24.8607, 67.0011),
-                            initialZoom: 11,
-                          ),
-                          children: [
-                            TileLayer(
-                              // Bring your own tiles
-                              urlTemplate:
-                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png', // For demonstration only
-                              userAgentPackageName:
-                                  'msa.psb.go.com', // Add your app identifier
-                              // And many more recommended properties!
-                            ),
-                            MarkerLayer(markers: []),
-                          ],
+                        options: MapOptions(
+                          initialCenter: LatLng(24.8607, 67.0011),
+                          initialZoom: 11,
                         ),
->>>>>>> Stashed changes
+                        children: [
+                          TileLayer(
+                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            userAgentPackageName: 'msa.psb.go.com',
+                          ),
+                          MarkerLayer(markers: []),
+                        ],
+                      ),
+
                       ),
                     ),
 
