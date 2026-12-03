@@ -119,8 +119,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           : AppColors.lightBackgroundEnd,
       appBar: AppBar(
         backgroundColor: colors.surface,
-        elevation: 0,
-        automaticallyImplyLeading: false,
+        // elevation: 0,
+        // automaticallyImplyLeading: false,
         title: Text(
           'My Profile',
           style: TextStyle(
