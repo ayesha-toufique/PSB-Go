@@ -50,7 +50,8 @@ class AnnouncementController extends GetxController {
           announcement.title.toLowerCase().contains(query) ||
           announcement.message.toLowerCase().contains(query);
 
-      final matchesFilter = selectedFilter.value == 'all' ||
+      final matchesFilter =
+          selectedFilter.value == 'all' ||
           announcement.type == selectedFilter.value;
 
       return matchesSearch && matchesFilter;

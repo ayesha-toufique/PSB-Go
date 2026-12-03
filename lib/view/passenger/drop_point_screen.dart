@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -10,16 +9,14 @@ class DropPointScreen extends StatefulWidget {
   const DropPointScreen({super.key});
 
   @override
-  State<DropPointScreen> createState() =>
-      _DropPointScreenState();
+  State<DropPointScreen> createState() => _DropPointScreenState();
 }
 
 class _DropPointScreenState extends State<DropPointScreen> {
-  final TextEditingController searchController =
-      TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
-  late RouteModel route;
-  late RouteStop pickup;
+  RouteModel? route;
+  RouteStop? pickup;
 
   String searchQuery = '';
 
@@ -27,8 +24,15 @@ class _DropPointScreenState extends State<DropPointScreen> {
   void initState() {
     super.initState();
 
-    route = Get.arguments['route'] as RouteModel;
-    pickup = Get.arguments['pickup'] as RouteStop;
+    final arguments = Get.arguments;
+    if (arguments is Map) {
+      if (arguments['route'] is RouteModel) {
+        route = arguments['route'] as RouteModel;
+      }
+      if (arguments['pickup'] is RouteStop) {
+        pickup = arguments['pickup'] as RouteStop;
+      }
+    }
   }
 
   @override
@@ -41,16 +45,33 @@ class _DropPointScreenState extends State<DropPointScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selectedRoute = route;
+    final selectedPickup = pickup;
 
-    final pickupIndex = route.stops.indexWhere(
-      (stop) => stop.id == pickup.id,
+    if (selectedRoute == null || selectedPickup == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Drop Point')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Choose a route and pickup point first.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final pickupIndex = selectedRoute.stops.indexWhere(
+      (stop) => stop.id == selectedPickup.id,
     );
 
-    final availableStops = route.stops
-        .skip(pickupIndex + 1)
-        .where((stop) => stop.name.toLowerCase().contains(
-              searchQuery.toLowerCase(),
-            ))
+    final availableStops = selectedRoute.stops
+        .skip(pickupIndex < 0 ? 0 : pickupIndex + 1)
+        .where(
+          (stop) => stop.name.toLowerCase().contains(searchQuery.toLowerCase()),
+        )
         .toList();
 
     return Scaffold(
@@ -62,10 +83,7 @@ class _DropPointScreenState extends State<DropPointScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: Get.back,
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: colors.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: colors.onSurface),
         ),
         title: Text(
           'Drop Point',
@@ -103,7 +121,7 @@ class _DropPointScreenState extends State<DropPointScreen> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Pickup: ${pickup.name}',
+                      'Pickup: ${selectedPickup.name}',
                       style: TextStyle(
                         color: colors.secondary,
                         fontWeight: FontWeight.w600,
@@ -123,12 +141,9 @@ class _DropPointScreenState extends State<DropPointScreen> {
                       ),
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
                       itemCount: availableStops.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 12),
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final stop = availableStops[index];
 
@@ -141,8 +156,8 @@ class _DropPointScreenState extends State<DropPointScreen> {
                               Get.toNamed(
                                 AppRoutes.liveMap,
                                 arguments: {
-                                  'route': route,
-                                  'pickup': pickup,
+                                  'route': selectedRoute,
+                                  'pickup': selectedPickup,
                                   'dropoff': stop,
                                 },
                               );
@@ -181,8 +196,7 @@ class _DropPointScreenState extends State<DropPointScreen> {
                                   Icon(
                                     Icons.arrow_forward_ios_rounded,
                                     size: 15,
-                                    color: colors.onSurface
-                                        .withOpacity(0.5),
+                                    color: colors.onSurface.withOpacity(0.5),
                                   ),
                                 ],
                               ),

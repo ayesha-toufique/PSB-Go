@@ -7,6 +7,11 @@ class PassengerHomeController extends GetxController {
   final selectedIndex = 0.obs;
   final userName = 'Passenger'.obs;
 
+  @override
+  void onInit() {
+    super.onInit();
+    loadUserName();
+  }
 
   Future<void> loadUserName() async {
     final prefs = await SharedPreferences.getInstance();
@@ -26,7 +31,8 @@ class PassengerHomeController extends GetxController {
   }
 
   void openLiveMap() {
-    Get.toNamed(AppRoutes.liveMap);
+    // A route and two stops are needed before the map can be shown.
+    openExploreRoutes();
   }
 
   void showMoreMessage() {

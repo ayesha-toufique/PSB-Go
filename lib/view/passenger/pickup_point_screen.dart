@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -10,21 +9,22 @@ class PickupPointScreen extends StatefulWidget {
   const PickupPointScreen({super.key});
 
   @override
-  State<PickupPointScreen> createState() =>
-      _PickupPointScreenState();
+  State<PickupPointScreen> createState() => _PickupPointScreenState();
 }
 
 class _PickupPointScreenState extends State<PickupPointScreen> {
-  final TextEditingController searchController =
-      TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
-  late RouteModel route;
+  RouteModel? route;
   String searchQuery = '';
 
   @override
   void initState() {
     super.initState();
-    route = Get.arguments['route'] as RouteModel;
+    final arguments = Get.arguments;
+    if (arguments is Map && arguments['route'] is RouteModel) {
+      route = arguments['route'] as RouteModel;
+    }
   }
 
   @override
@@ -37,11 +37,25 @@ class _PickupPointScreenState extends State<PickupPointScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selectedRoute = route;
 
-    final filteredStops = route.stops.where((stop) {
-      return stop.name.toLowerCase().contains(
-        searchQuery.toLowerCase(),
+    if (selectedRoute == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Pickup Point')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Choose a route before selecting a pickup point.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
       );
+    }
+
+    final filteredStops = selectedRoute.stops.where((stop) {
+      return stop.name.toLowerCase().contains(searchQuery.toLowerCase());
     }).toList();
 
     return Scaffold(
@@ -53,10 +67,7 @@ class _PickupPointScreenState extends State<PickupPointScreen> {
         elevation: 0,
         leading: IconButton(
           onPressed: Get.back,
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: colors.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: colors.onSurface),
         ),
         title: Text(
           'Pickup Point',
@@ -92,16 +103,11 @@ class _PickupPointScreenState extends State<PickupPointScreen> {
 
             Expanded(
               child: filteredStops.isEmpty
-                  ? const Center(
-                      child: Text('No stops found'),
-                    )
+                  ? const Center(child: Text('No stops found'))
                   : ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
                       itemCount: filteredStops.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 12),
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final stop = filteredStops[index];
 
@@ -114,7 +120,7 @@ class _PickupPointScreenState extends State<PickupPointScreen> {
                               Get.toNamed(
                                 AppRoutes.dropPoint,
                                 arguments: {
-                                  'route': route,
+                                  'route': selectedRoute,
                                   'pickup': stop,
                                 },
                               );
@@ -153,8 +159,7 @@ class _PickupPointScreenState extends State<PickupPointScreen> {
                                   Icon(
                                     Icons.arrow_forward_ios_rounded,
                                     size: 15,
-                                    color: colors.onSurface
-                                        .withOpacity(0.5),
+                                    color: colors.onSurface.withOpacity(0.5),
                                   ),
                                 ],
                               ),

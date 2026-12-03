@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 // This is a basic Flutter widget test.
 //
 // To perform an interaction with a widget in your test, use the WidgetTester
@@ -26,5 +27,15 @@ void main() {
     // Verify that our counter has incremented.
     expect(find.text('0'), findsNothing);
     expect(find.text('1'), findsOneWidget);
+=======
+import 'package:flutter_test/flutter_test.dart';
+import 'package:psb_go/main.dart';
+
+void main() {
+  testWidgets('PSB Go app starts', (tester) async {
+    await tester.pumpWidget(const PSBGoApp());
+
+    expect(find.byType(PSBGoApp), findsOneWidget);
+>>>>>>> Stashed changes
   });
 }

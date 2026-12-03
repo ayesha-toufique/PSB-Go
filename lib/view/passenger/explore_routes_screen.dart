@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -12,8 +11,7 @@ class ExploreRoutesScreen extends StatefulWidget {
   const ExploreRoutesScreen({super.key});
 
   @override
-  State<ExploreRoutesScreen> createState() =>
-      _ExploreRoutesScreenState();
+  State<ExploreRoutesScreen> createState() => _ExploreRoutesScreenState();
 }
 
 class _ExploreRoutesScreenState extends State<ExploreRoutesScreen> {
@@ -41,8 +39,7 @@ class _ExploreRoutesScreenState extends State<ExploreRoutesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark =
-        Theme.of(context).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = Theme.of(context).colorScheme;
 
     return Container(
@@ -51,14 +48,8 @@ class _ExploreRoutesScreenState extends State<ExploreRoutesScreen> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? [
-                  AppColors.darkBackgroundStart,
-                  AppColors.darkBackgroundEnd,
-                ]
-              : [
-                  AppColors.lightBackgroundStart,
-                  AppColors.lightBackgroundEnd,
-                ],
+              ? [AppColors.darkBackgroundStart, AppColors.darkBackgroundEnd]
+              : [AppColors.lightBackgroundStart, AppColors.lightBackgroundEnd],
         ),
       ),
       child: SafeArea(
@@ -75,9 +66,7 @@ class _ExploreRoutesScreenState extends State<ExploreRoutesScreen> {
                   slivers: [
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          20, 12, 20, 18,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -111,9 +100,7 @@ class _ExploreRoutesScreenState extends State<ExploreRoutesScreen> {
                           controller.routes.isEmpty) {
                         return const SliverFillRemaining(
                           hasScrollBody: false,
-                          child: Center(
-                            child: CircularProgressIndicator(),
-                          ),
+                          child: Center(child: CircularProgressIndicator()),
                         );
                       }
 
@@ -137,29 +124,25 @@ class _ExploreRoutesScreenState extends State<ExploreRoutesScreen> {
                       }
 
                       return SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          20, 0, 20, 30,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
                         sliver: SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final route =
-                                  controller.filteredRoutes[index];
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            final route = controller.filteredRoutes[index];
 
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 14),
-                                child: _routeCard(
-                                  context,
-                                  route,
-                                  colors,
-                                  isDark,
-                                  index,
-                                ),
-                              );
-                            },
-                            childCount:
-                                controller.filteredRoutes.length,
-                          ),
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: _routeCard(
+                                context,
+                                route,
+                                colors,
+                                isDark,
+                                index,
+                              ),
+                            );
+                          }, childCount: controller.filteredRoutes.length),
                         ),
                       );
                     }),
@@ -173,41 +156,36 @@ class _ExploreRoutesScreenState extends State<ExploreRoutesScreen> {
     );
   }
 
-
-Widget _buildHeader(
-  BuildContext context,
-  ColorScheme colors,
-) {
-  return Padding(
-    padding: const EdgeInsets.fromLTRB(20, 8, 18, 8),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            'Explore Routes',
-            style: TextStyle(
-              color: colors.onSurface,
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
+  Widget _buildHeader(BuildContext context, ColorScheme colors) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 18, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Explore Routes',
+              style: TextStyle(
+                color: colors.onSurface,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-        ),
-        Obx(
-          () => IconButton(
-            onPressed: themeController.toggleTheme,
-            icon: Icon(
-              themeController.isDarkMode.value
-                  ? Icons.light_mode_rounded
-                  : Icons.dark_mode_rounded,
-              color: colors.onSurface,
+          Obx(
+            () => IconButton(
+              onPressed: themeController.toggleTheme,
+              icon: Icon(
+                themeController.isDarkMode.value
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded,
+                color: colors.onSurface,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
-
+        ],
+      ),
+    );
+  }
 
   Widget _buildSearchField(
     BuildContext context,
@@ -217,20 +195,14 @@ Widget _buildHeader(
     return TextField(
       controller: searchController,
       onChanged: controller.filterRoutes,
-      style: TextStyle(
-        color: colors.onSurface,
-        fontSize: 14,
-      ),
+      style: TextStyle(color: colors.onSurface, fontSize: 14),
       decoration: InputDecoration(
         hintText: 'Search route, destination or stop',
         hintStyle: TextStyle(
           color: colors.onSurface.withOpacity(0.5),
           fontSize: 13,
         ),
-        prefixIcon: Icon(
-          Icons.search_rounded,
-          color: colors.secondary,
-        ),
+        prefixIcon: Icon(Icons.search_rounded, color: colors.secondary),
         suffixIcon: IconButton(
           onPressed: () {
             searchController.clear();
@@ -254,17 +226,12 @@ Widget _buildHeader(
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-            color: isDark
-                ? AppColors.darkBorder
-                : AppColors.lightBorder,
+            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: colors.secondary,
-            width: 1.4,
-          ),
+          borderSide: BorderSide(color: colors.secondary, width: 1.4),
         ),
       ),
     );
@@ -296,223 +263,150 @@ Widget _buildHeader(
     );
   }
 
-
-Widget _routeCard(
-  BuildContext context,
-  RouteModel route,
-  ColorScheme colors,
-  bool isDark,
-  int index,
-) {
-  return Container(
-    decoration: BoxDecoration(
-      color: colors.surface,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(
-        color: isDark
-            ? AppColors.darkBorder
-            : AppColors.lightBorder,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(isDark ? 0.12 : 0.04),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ],
-    ),
-    child: Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
+  Widget _routeCard(
+    BuildContext context,
+    RouteModel route,
+    ColorScheme colors,
+    bool isDark,
+    int index,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        onTap: () {
-          Get.toNamed(
-            AppRoutes.pickupPoint,
-            arguments: {
-              'route': route,
-            },
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    height: 48,
-                    width: 48,
-                    decoration: BoxDecoration(
-                      color: AppColors.brandRed.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.12 : 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            Get.toNamed(AppRoutes.pickupPoint, arguments: {'route': route});
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      height: 48,
+                      width: 48,
+                      decoration: BoxDecoration(
+                        color: AppColors.brandRed.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.directions_bus_rounded,
+                        color: AppColors.brandRed,
+                        size: 27,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.directions_bus_rounded,
-                      color: AppColors.brandRed,
-                      size: 27,
-                    ),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          route.name,
-                          style: TextStyle(
-                            color: colors.onSurface,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            route.name,
+                            style: TextStyle(
+                              color: colors.onSurface,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          route.description.isEmpty
-                              ? 'Karachi public transport route'
-                              : route.description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: colors.onSurface.withOpacity(0.6),
-                            fontSize: 11,
+                          const SizedBox(height: 5),
+                          Text(
+                            route.description.isEmpty
+                                ? 'Karachi public transport route'
+                                : route.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: colors.onSurface.withOpacity(0.6),
+                              fontSize: 11,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: colors.onSurface.withOpacity(0.5),
-                    size: 16,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-
-              Divider(
-                color: isDark
-                    ? AppColors.darkBorder
-                    : AppColors.lightBorder,
-                height: 1,
-              ),
-
-              const SizedBox(height: 13),
-
-              Row(
-                children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    color: colors.secondary,
-                    size: 17,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${route.stops.length} stops',
-                    style: TextStyle(
-                      color: colors.onSurface.withOpacity(0.7),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: colors.onSurface.withOpacity(0.5),
+                      size: 16,
                     ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    'View Route',
-                    style: TextStyle(
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                Divider(
+                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                  height: 1,
+                ),
+
+                const SizedBox(height: 13),
+
+                Row(
+                  children: [
+                    Icon(
+                      Icons.location_on_outlined,
+                      color: colors.secondary,
+                      size: 17,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${route.stops.length} stops',
+                      style: TextStyle(
+                        color: colors.onSurface.withOpacity(0.7),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      'View Route',
+                      style: TextStyle(
+                        color: AppColors.brandRed,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
                       color: AppColors.brandRed,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                      size: 16,
                     ),
-                  ),
-                  const SizedBox(width: 5),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: AppColors.brandRed,
-                    size: 16,
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
-
-
-  Widget _buildStops(
-    List<RouteStop> stops,
-    ColorScheme colors,
-  ) {
-    return Column(
-      children: List.generate(stops.length, (index) {
-        final stop = stops[index];
-        final isLast = index == stops.length - 1;
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 24,
-              child: Column(
-                children: [
-                  Icon(
-                    isLast
-                        ? Icons.location_on
-                        : Icons.circle,
-                    color: isLast
-                        ? AppColors.brandRed
-                        : colors.secondary,
-                    size: isLast ? 18 : 11,
-                  ),
-                  if (!isLast)
-                    Container(
-                      width: 2,
-                      height: 27,
-                      color: colors.secondary.withOpacity(0.35),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: Text(
-                  stop.name,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      }),
     );
   }
 
-  Widget _buildError(
-    BuildContext context,
-    ColorScheme colors,
-    String message,
-  ) {
+  Widget _buildError(BuildContext context, ColorScheme colors, String message) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.wifi_off_rounded,
-              size: 48,
-              color: colors.error,
-            ),
+            Icon(Icons.wifi_off_rounded, size: 48, color: colors.error),
             const SizedBox(height: 14),
             Text(
               'Could not load routes',
@@ -550,11 +444,7 @@ Widget _routeCard(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.route_outlined,
-              size: 55,
-              color: colors.secondary,
-            ),
+            Icon(Icons.route_outlined, size: 55, color: colors.secondary),
             const SizedBox(height: 14),
             Text(
               'No routes found',
