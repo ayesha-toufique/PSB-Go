@@ -81,7 +81,6 @@ class DriverController extends GetxController {
       isLoading.value = false;
     }
   }
-
   void selectBus(BusModel bus) {
     selectedBus.value = bus;
   }

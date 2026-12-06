@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:psb_go/routes/app_routes.dart';
 
 import '../../constants/app_colors.dart';
 import '../../controllers/driver/driver_controller.dart';
@@ -111,13 +112,18 @@ class BusSelectionScreen extends StatelessWidget { BusSelectionScreen({super.key
                   height: 55,
                   child: Obx(() {
                     return ElevatedButton(
-                      onPressed: controller.selectedBus.value == null
-                          ? null
-                          : () {
-                              Get.back(
-                                result: controller.selectedBus.value,
-                              );
-                            },
+                      onPressed: () {
+                        onPressed: () {
+                          if (controller.selectedBus.value == null) {
+                            Get.snackbar('Select Bus','Please select a bus first',);
+                            return;
+                            }
+                             Get.toNamed(AppRoutes.routeDetails,
+                             arguments: controller.selectedBus.value,
+                             );
+                             };
+                       },
+                      
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF00B995),
                         disabledBackgroundColor: Colors.grey,

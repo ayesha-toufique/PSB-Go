@@ -4,7 +4,6 @@ import 'package:psb_go/main.dart';
 void main() {
   testWidgets('PSB Go app starts', (tester) async {
     await tester.pumpWidget(const PSBGoApp());
-
     expect(find.byType(PSBGoApp), findsOneWidget);
   });
 }
