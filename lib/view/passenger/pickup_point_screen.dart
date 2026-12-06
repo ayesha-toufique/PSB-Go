@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import '../../models/route_model.dart';
 import '../../routes/app_routes.dart';
+import '../../widgets/custom_search_field.dart';
 
 class PickupPointScreen extends StatefulWidget {
   const PickupPointScreen({super.key});
@@ -83,21 +84,12 @@ class _PickupPointScreenState extends State<PickupPointScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
-              child: TextField(
+              child: CustomSearchField(
                 controller: searchController,
+                hintText: 'Search pickup point...',
                 onChanged: (value) {
                   setState(() => searchQuery = value);
                 },
-                decoration: InputDecoration(
-                  hintText: 'Search pickup point...',
-                  prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  fillColor: colors.surface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
               ),
             ),
 

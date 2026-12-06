@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:psb_go/view/passenger/mytrips_screen.dart';
 
 import '../../constants/app_colors.dart';
 import '../../controllers/theme_controller.dart';
 import '../../controllers/passenger/passenger_home_controller.dart';
 import '../../controllers/passenger/explore_routes_controller.dart';
+import '../../widgets/custom_search_field.dart';
 import 'explore_routes_screen.dart';
 import 'profile_screen.dart';
 
@@ -76,9 +78,9 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
             () => IndexedStack(
               index: controller.selectedIndex.value,
               children: [
-                _buildHome(colors),
+                buildHome(colors),
                 const ExploreRoutesScreen(),
-                _buildMyTrips(colors),
+                MyTripsScreen(),
                 const ProfileScreen(),
               ],
             ),
@@ -120,7 +122,7 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
   }
 
   // Home Screen
-  Widget _buildHome(ColorScheme colors) {
+  Widget buildHome(ColorScheme colors) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
 
@@ -148,31 +150,22 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
           const SizedBox(height: 20),
 
           // Search
-          TextField(
+          CustomSearchField(
+            hintText: 'Search routes...',
             readOnly: true,
             onTap: controller.openExploreRoutes,
-            decoration: InputDecoration(
-              hintText: 'Search routes...',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: colors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none,
-              ),
-            ),
           ),
 
           const SizedBox(height: 20),
 
-          _buildHero(),
+          buildHero(),
 
           const SizedBox(height: 24),
 
           // Action Cards
           Row(
             children: [
-              _buildActionCard(
+              buildActionCard(
                 colors,
                 Icons.directions_bus_outlined,
                 'Explore Routes',
@@ -181,7 +174,7 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
 
               const SizedBox(width: 14),
 
-              _buildActionCard(
+              buildActionCard(
                 colors,
                 Icons.campaign_outlined,
                 'Announcements',
@@ -194,7 +187,7 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
 
           Row(
             children: [
-              _buildActionCard(
+              buildActionCard(
                 colors,
                 Icons.map_outlined,
                 'Live Map',
@@ -203,7 +196,7 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
 
               const SizedBox(width: 14),
 
-              _buildActionCard(
+              buildActionCard(
                 colors,
                 Icons.more_horiz,
                 'More',
@@ -234,14 +227,14 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
             ],
           ),
 
-          _buildRoutes(colors),
+          buildRoutes(colors),
         ],
       ),
     );
   }
 
   // Display Routes
-  Widget _buildRoutes(ColorScheme colors) {
+  Widget buildRoutes(ColorScheme colors) {
     return Obx(() {
       final routes = exploreRoutesController.routes.take(3).toList();
 
@@ -273,7 +266,7 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.chevron_right),//check this line 
               onTap: controller.openExploreRoutes,
             ),
           );
@@ -283,7 +276,7 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
   }
 
   // Hero Section
-  Widget _buildHero() {
+  Widget buildHero() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -331,7 +324,7 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
   }
 
   // Action Card
-  Widget _buildActionCard(
+  Widget buildActionCard(
     ColorScheme colors,
     IconData icon,
     String title,
@@ -360,50 +353,11 @@ class _PassengerHomeScreenState extends State<PassengerHomeScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: colors.onSurface,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  // My Trips
-  Widget _buildMyTrips(ColorScheme colors) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.confirmation_number_outlined,
-              size: 56,
-              color: colors.secondary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No trips planned yet',
-              style: TextStyle(
-                color: colors.onSurface,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Choose a route and stops to plan your journey.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: colors.onSurface.withOpacity(0.65)),
-            ),
-            const SizedBox(height: 18),
-            ElevatedButton(
-              onPressed: controller.openExploreRoutes,
-              child: const Text('Explore Routes'),
-            ),
-          ],
         ),
       ),
     );

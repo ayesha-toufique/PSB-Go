@@ -367,32 +367,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
+      child: Material(
         color: colors.surface,
         borderRadius: BorderRadius.circular(14),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(icon, color: AppColors.brandRed),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: colors.onSurface,
-            fontWeight: FontWeight.w600,
-            fontSize: 13,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(icon, color: AppColors.brandRed),
+          title: Text(
+            title,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
           ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(
-            color: colors.onSurface.withOpacity(0.55),
-            fontSize: 11,
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(
+              color: colors.onSurface.withOpacity(0.55),
+              fontSize: 11,
+            ),
           ),
-        ),
-        trailing: Icon(
-          Icons.arrow_forward_ios_rounded,
-          size: 15,
-          color: colors.onSurface.withOpacity(0.5),
+          trailing: Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 15,
+            color: colors.onSurface.withOpacity(0.5),
+          ),
         ),
       ),
     );

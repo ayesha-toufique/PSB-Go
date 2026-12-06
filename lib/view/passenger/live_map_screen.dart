@@ -217,18 +217,7 @@ class LiveMapScreen extends StatelessWidget {
                       );
                     }),
                   ),
-                  Expanded(
-                    child: _bottomFeature(
-                      icon: Icons.people_outline_rounded,
-                      title: 'Ride Share',
-                      value: 'Connect',
-                      colors: colors,
-                      onTap: () => _showMessage(
-                        'Ride Share',
-                        'Ride sharing will be implemented next.',
-                      ),
-                    ),
-                  ),
+
                 ],
               ),
             ),

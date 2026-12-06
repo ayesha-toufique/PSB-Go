@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import '../../controllers/passenger/announcement_controller.dart';
 import '../../models/announcement_model.dart';
+import '../../widgets/custom_search_field.dart';
 
 class AnnouncementsScreen extends StatelessWidget {
   const AnnouncementsScreen({super.key});
@@ -61,45 +62,9 @@ class AnnouncementsScreen extends StatelessWidget {
                   const SizedBox(height: 18),
 
                   // SEARCH FIELD
-                  TextField(
+                  CustomSearchField(
+                    hintText: 'Search announcements...',
                     onChanged: controller.updateSearch,
-                    style: TextStyle(color: colors.onSurface),
-                    decoration: InputDecoration(
-                      hintText: 'Search announcements...',
-                      hintStyle: TextStyle(
-                        color: colors.onSurface.withOpacity(0.5),
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        color: colors.onSurface.withOpacity(0.6),
-                      ),
-                      filled: true,
-                      fillColor: colors.surface,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 15),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : AppColors.lightBorder,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : AppColors.lightBorder,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: AppColors.brandRed,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
                   ),
 
                   const SizedBox(height: 16),
@@ -109,10 +74,10 @@ class AnnouncementsScreen extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        _filterChip(controller, 'All', 'all'),
-                        _filterChip(controller, 'Updates', 'info'),
-                        _filterChip(controller, 'Warnings', 'warning'),
-                        _filterChip(controller, 'Urgent', 'urgent'),
+                        filterChip(controller, 'All', 'all'),
+                        filterChip(controller, 'Updates', 'info'),
+                        filterChip(controller, 'Warnings', 'warning'),
+                        filterChip(controller, 'Urgent', 'urgent'),
                       ],
                     ),
                   ),
@@ -121,14 +86,14 @@ class AnnouncementsScreen extends StatelessWidget {
             ),
 
             // ANNOUNCEMENT LIST
-            Expanded(child: _buildAnnouncementList(controller, colors)),
+            Expanded(child: buildAnnouncementList(controller, colors)),
           ],
         );
       }),
     );
   }
 
-  Widget _filterChip(
+  Widget filterChip(
     AnnouncementController controller,
     String label,
     String value,
@@ -160,7 +125,7 @@ class AnnouncementsScreen extends StatelessWidget {
     });
   }
 
-  Widget _buildAnnouncementList(
+  Widget buildAnnouncementList(
     AnnouncementController controller,
     ColorScheme colors,
   ) {
@@ -246,13 +211,13 @@ class AnnouncementsScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final announcement = items[index];
 
-          return _announcementCard(context, announcement, colors);
+          return announcementCard(context, announcement, colors);
         },
       ),
     );
   }
 
-  Widget _announcementCard(
+  Widget announcementCard(
     BuildContext context,
     AnnouncementModel announcement,
     ColorScheme colors,
@@ -261,7 +226,7 @@ class AnnouncementsScreen extends StatelessWidget {
 
     return InkWell(
       borderRadius: BorderRadius.circular(18),
-      onTap: () => _showDetails(context, announcement, colors),
+      onTap: () => showDetails(context, announcement, colors),
       child: Container(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
@@ -291,7 +256,7 @@ class AnnouncementsScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    _typeLabel(announcement.type),
+                    typeLabel(announcement.type),
                     style: TextStyle(
                       color: typeColor,
                       fontSize: 10,
@@ -300,7 +265,7 @@ class AnnouncementsScreen extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                Icon(_typeIcon(announcement.type), color: typeColor, size: 21),
+                Icon(typeIcon(announcement.type), color: typeColor, size: 21),
               ],
             ),
             const SizedBox(height: 13),
@@ -333,7 +298,7 @@ class AnnouncementsScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 5),
                 Text(
-                  _formatDate(announcement.createdAt),
+                  formatDate(announcement.createdAt),
                   style: TextStyle(
                     color: colors.onSurface.withOpacity(0.55),
                     fontSize: 11,
@@ -362,7 +327,7 @@ class AnnouncementsScreen extends StatelessWidget {
     );
   }
 
-  void _showDetails(
+  void showDetails(
     BuildContext context,
     AnnouncementModel announcement,
     ColorScheme colors,
@@ -406,7 +371,7 @@ class AnnouncementsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  _typeLabel(announcement.type),
+                  typeLabel(announcement.type),
                   style: TextStyle(
                     color: typeColor,
                     fontWeight: FontWeight.bold,
@@ -425,7 +390,7 @@ class AnnouncementsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                'Published: ${_formatDate(announcement.createdAt)}',
+                'Published: ${formatDate(announcement.createdAt)}',
                 style: TextStyle(
                   color: colors.onSurface.withOpacity(0.5),
                   fontSize: 11,
@@ -461,7 +426,7 @@ class AnnouncementsScreen extends StatelessWidget {
     }
   }
 
-  String _typeLabel(String type) {
+  String typeLabel(String type) {
     switch (type) {
       case 'urgent':
         return 'URGENT';
@@ -472,7 +437,7 @@ class AnnouncementsScreen extends StatelessWidget {
     }
   }
 
-  IconData _typeIcon(String type) {
+  IconData typeIcon(String type) {
     switch (type) {
       case 'urgent':
         return Icons.error_outline_rounded;
@@ -483,7 +448,7 @@ class AnnouncementsScreen extends StatelessWidget {
     }
   }
 
-  String _formatDate(DateTime? date) {
+  String formatDate(DateTime? date) {
     if (date == null) return 'Date unavailable';
 
     final localDate = date.toLocal();
