@@ -93,18 +93,18 @@ class LiveMapScreen extends StatelessWidget {
                           ),
                         ),
                         child: FlutterMap(
-                          options: MapOptions(
-                            initialCenter: LatLng(24.8607, 67.0011),
-                            initialZoom: 11,
-                          ),
-                          children: [
-                            TileLayer(
-                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                              userAgentPackageName: 'msa.psb.go.com',
-                            ),
-                            MarkerLayer(markers: []),
-                          ],
+                        options: MapOptions(
+                          initialCenter: LatLng(24.8607, 67.0011),
+                          initialZoom: 11,
                         ),
+                        children: [
+                          TileLayer(
+                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            userAgentPackageName: 'msa.psb.go.com',
+                          ),
+                          MarkerLayer(markers: []),
+                        ],
+                      ),
 
                       ),
                     ),
@@ -217,18 +217,7 @@ class LiveMapScreen extends StatelessWidget {
                       );
                     }),
                   ),
-                  Expanded(
-                    child: _bottomFeature(
-                      icon: Icons.people_outline_rounded,
-                      title: 'Ride Share',
-                      value: 'Connect',
-                      colors: colors,
-                      onTap: () => _showMessage(
-                        'Ride Share',
-                        'Ride sharing will be implemented next.',
-                      ),
-                    ),
-                  ),
+
                 ],
               ),
             ),

@@ -41,7 +41,7 @@ class FavouriteScreen extends StatelessWidget {
         }
 
         if (controller.favourites.isEmpty) {
-          return _emptyState(colors);
+          return emptyState(colors);
         }
 
         return RefreshIndicator(
@@ -174,7 +174,7 @@ class FavouriteScreen extends StatelessWidget {
     );
   }
 
-  Widget _emptyState(ColorScheme colors) {
+  Widget emptyState(ColorScheme colors) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),

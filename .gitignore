@@ -47,3 +47,5 @@ app.*.map.json
 # macOS archive metadata
 __MACOSX/
 ._*
+config.bat
+node_modules

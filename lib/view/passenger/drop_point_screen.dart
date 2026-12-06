@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../constants/app_colors.dart';
 import '../../models/route_model.dart';
 import '../../routes/app_routes.dart';
+import '../../widgets/custom_search_field.dart';
 
 class DropPointScreen extends StatefulWidget {
   const DropPointScreen({super.key});
@@ -101,21 +102,12 @@ class _DropPointScreenState extends State<DropPointScreen> {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
               child: Column(
                 children: [
-                  TextField(
+                  CustomSearchField(
                     controller: searchController,
+                    hintText: 'Search drop point...',
                     onChanged: (value) {
                       setState(() => searchQuery = value);
                     },
-                    decoration: InputDecoration(
-                      hintText: 'Search drop point...',
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      fillColor: colors.surface,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 12),
                   Align(
