@@ -1,3 +1,4 @@
+
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +21,7 @@ class AuthController extends GetxController {
     selectedRole.value = role;
   }
 
+  // SIGNUP
   Future<void> signup({
     required String name,
     required String email,
@@ -41,21 +43,24 @@ class AuthController extends GetxController {
 
       Get.snackbar(
         'Success',
-        result['message'] ?? 'Account created successfully',
+        result['message']?.toString() ??
+            'Account created successfully',
       );
 
-      if (selectedRole.value == 'driver') {
-        Get.offAllNamed(AppRoutes.driverVerification);
-      } else {
-        Get.offAllNamed(AppRoutes.login);
-      }
+      // Both driver and passenger go to login
+      Get.offAllNamed(AppRoutes.login);
+
     } catch (e) {
-      Get.snackbar('Registration Error', e.toString().replaceFirst('Exception: ', ''));
+      Get.snackbar(
+        'Registration Error',
+        e.toString().replaceFirst('Exception: ', ''),
+      );
     } finally {
       isLoading.value = false;
     }
   }
 
+  // LOGIN
   Future<void> login({
     required String email,
     required String password,
@@ -68,29 +73,49 @@ class AuthController extends GetxController {
         password: password,
       );
 
-      final nextStep = result['nextStep'];
-      final user = result['user'];
+      final user = Map<String, dynamic>.from(
+        result['user'] as Map,
+      );
 
-final prefs = await SharedPreferences.getInstance();
+      final role = user['role']?.toString() ?? '';
 
-await prefs.setString(
-  'userName',
-  user['name'] ?? 'Passenger',
-);
+      final prefs = await SharedPreferences.getInstance();
 
-      Get.snackbar('Success', result['message'] ?? 'Login successful');
-      if (nextStep == 'driver_verification') {
-        Get.offAllNamed(AppRoutes.driverVerification);
-      } else if (result['user']['role'] == 'passenger') {
+      await prefs.setString(
+        'userName',
+        user['name']?.toString() ?? 'User',
+      );
+
+      await prefs.setString('userRole', role);
+
+      Get.snackbar(
+        'Success',
+        result['message']?.toString() ?? 'Login successful',
+      );
+
+      // DRIVER LOGIN
+      if (role == 'driver') {
+        Get.offAllNamed(AppRoutes.driverHome);
+      }
+
+      // PASSENGER LOGIN
+      else if (role == 'passenger') {
         Get.offAllNamed(AppRoutes.passengerHome);
-      } else {
+      }
+
+      // OTHER ROLES
+      else {
         Get.snackbar(
-          'Logged in',
-          'Your ${result['user']['role']} account is active.',
+          'Access Denied',
+          'This account role is not supported.',
         );
       }
+
     } catch (e) {
-      Get.snackbar('Login Error', e.toString().replaceFirst('Exception: ', ''));
+      Get.snackbar(
+        'Login Error',
+        e.toString().replaceFirst('Exception: ', ''),
+      );
     } finally {
       isLoading.value = false;
     }

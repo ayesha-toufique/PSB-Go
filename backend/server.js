@@ -11,7 +11,6 @@ const User = require('./models/User');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const authRoutes = require('./routes/authRoutes');
-const adminRoutes = require('./routes/adminRoutes');
 const driverRoutes = require('./routes/driverRoutes');
 const passengerRoutes = require('./routes/passengerRoutes');
 const busRoutes = require('./routes/busRoutes');
@@ -98,7 +97,6 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
-app.use('/api/admin', adminRoutes);
 app.use('/api/driver', driverRoutes);
 app.use('/api/passenger', passengerRoutes);
 app.use('/api/buses', busRoutes);

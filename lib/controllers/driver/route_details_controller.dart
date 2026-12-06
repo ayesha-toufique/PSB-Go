@@ -1,9 +1,7 @@
 
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:psb_go/models/route_model.dart';
-import 'package:psb_go/routes/app_routes.dart';
+import '../../models/route_model.dart';
 
 class RouteDetailsController extends GetxController {
   final String routeCode;
@@ -14,32 +12,7 @@ class RouteDetailsController extends GetxController {
     required this.route,
   });
 
-  // Temporary hardcoded distance
-  // Backend connect hone par yahan se remove kar dena
-  final Map<String, String> routeDistances = {
-    'R1': '31 KM',
-    'R2': '31 KM',
-    'R3': '32 KM',
-    'R4': '26 KM',
-    'R5': '28.2 KM',
-    'R6': '29.6 KM',
-    'R7': 'Not available',
-    'R8': '17 KM',
-    'R9': '48 KM',
-    'R10': '30 KM',
-    'R11': '21 KM',
-    'R12': '36 KM',
-    'R13': '19 KM',
-    'R14': '29 KM',
-    'EV1': '41 KM',
-    'EV2': '44 KM',
-    'EV3': '23 KM',
-    'EV4': '58 KM',
-    'EV5': '48 KM',
-    'DD01': '24 KM',
-  };
-
-  // Starting stop
+  // Starting stop of the route
   String get startPoint {
     if (route.stops.isEmpty) {
       return 'Not available';
@@ -48,7 +21,7 @@ class RouteDetailsController extends GetxController {
     return route.stops.first.name;
   }
 
-  // Ending stop
+  // Last stop of the route
   String get endPoint {
     if (route.stops.isEmpty) {
       return 'Not available';
@@ -57,38 +30,15 @@ class RouteDetailsController extends GetxController {
     return route.stops.last.name;
   }
 
-  // Route distance
-  String get distance {
-    return routeDistances[routeCode] ?? 'Not available';
-  }
+  // Total stops on this route
+  int get totalStops => route.stops.length;
 
-  // Total stops
-  int get totalStops {
-    return route.stops.length;
-  }
+  // Distance is not included in the current RouteModel
+  String get distance => 'Not provided by backend';
 
-  // Back button
-  void goBack() {
-    Get.back();
-  }
+  // Route description
+  String get description => route.description;
 
-  // Live tracking button
-  void openLiveTracking() {
-    Get.toNamed(AppRoutes.liveTracking);
-  }
-
-  // Continue button
-  void continueToNext(
-    BuildContext context,
-    WidgetBuilder? nextScreenBuilder,
-  ) {
-    if (nextScreenBuilder != null) {
-      Get.to(() => nextScreenBuilder(context));
-    } else {
-      Get.snackbar(
-        'Now',
-        'Next screen will be connected',
-      );
-    }
-  }
+  // Route stops
+  List<RouteStop> get stops => route.stops;
 }

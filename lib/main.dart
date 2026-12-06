@@ -4,6 +4,7 @@ import 'package:psb_go/controllers/passenger/favourite_controller.dart';
 import 'package:psb_go/utils/theme/app_theme.dart';
 
 import 'controllers/theme_controller.dart';
+import 'controllers/driver/driver_controller.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
 
@@ -12,6 +13,7 @@ void main() async {
 
   Get.put(ThemeController(), permanent: true);
   Get.put(FavouriteController(), permanent: true);
+  Get.put(DriverController(), permanent: true);
   runApp(const PSBGoApp());
 }
 

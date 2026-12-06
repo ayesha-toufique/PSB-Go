@@ -15,9 +15,10 @@ class AppRoutes {
   static const explore = '/explore';
   static const passengerprofile = '/profile-screen';
   // driver screens
-  static const busSelection = 'bus-Selection';
+  static const busSelection = '/bus-Selection';
   static const journeyStart = '/journey-Start';
   static const liveTracking = '/live-Tracking';
   static const routeDetails = '/route-Details';
   static const statusUpdate = '/status-Update';
+  static const driverProfile = '/driver-profile';
 }

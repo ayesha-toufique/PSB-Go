@@ -1,62 +1,49 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class JourneyStartedScreen extends StatefulWidget {
+import '../../controllers/driver/driver_controller.dart';
+import '../../routes/app_routes.dart';
+
+class JourneyStartedScreen extends StatelessWidget {
   final String routeCode;
   final String startLocation;
   final String endLocation;
 
-  const JourneyStartedScreen({
+  JourneyStartedScreen({
     super.key,
     required this.routeCode,
     required this.startLocation,
     required this.endLocation,
   });
 
-  @override
-  State<JourneyStartedScreen> createState() =>
-      _JourneyStartedScreenState();
-}
-
-class _JourneyStartedScreenState
-    extends State<JourneyStartedScreen> {
+  final DriverController driverController = Get.find<DriverController>();
 
   static const Color darkBlue = Color(0xFF0B3558);
   static const Color primaryColor = Color(0xFF00B995);
   static const Color backgroundColor = Color(0xFFEAF8FC);
 
-  final isJourneyStarted = false.obs;
+  Future<void> startJourney() async {
+    final success = await driverController.startJourney();
 
-  void startJourney() {
-  isJourneyStarted.value = true;
-
-  Get.snackbar(
-    'Success',
-    'Your journey has started successfully',
-  );
-}
+    if (success) {
+      Get.offNamed(AppRoutes.liveTracking);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
-
       body: SafeArea(
         child: Column(
           children: [
-
-            // Back Button
             Align(
               alignment: Alignment.centerLeft,
               child: Padding(
-                padding: const EdgeInsets.only(
-                  left: 12,
-                  top: 8,
-                ),
+                padding: const EdgeInsets.only(left: 12, top: 8),
                 child: IconButton(
-                  onPressed: () {
-                    Get.back();
-                  },
+                  onPressed: () => Get.back(),
                   icon: const Icon(
                     Icons.arrow_back,
                     color: darkBlue,
@@ -76,7 +63,7 @@ class _JourneyStartedScreenState
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                Icons.check,
+                Icons.directions_bus,
                 color: Colors.white,
                 size: 38,
               ),
@@ -85,7 +72,7 @@ class _JourneyStartedScreenState
             const SizedBox(height: 23),
 
             const Text(
-              'Journey Started!',
+              'Ready to Start?',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 24,
@@ -97,7 +84,7 @@ class _JourneyStartedScreenState
             const SizedBox(height: 15),
 
             Text(
-              'Route ${widget.routeCode}',
+              'Route $routeCode',
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -105,14 +92,12 @@ class _JourneyStartedScreenState
               ),
             ),
 
-            const SizedBox(height: 5),
+            const SizedBox(height: 8),
 
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
-                '${widget.startLocation} → ${widget.endLocation}',
+                '$startLocation → $endLocation',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 17,
@@ -127,9 +112,7 @@ class _JourneyStartedScreenState
             Container(
               width: double.infinity,
               height: 150,
-              margin: const EdgeInsets.symmetric(
-                horizontal: 18,
-              ),
+              margin: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
                 color: const Color(0xFFD9F4F1),
                 borderRadius: BorderRadius.circular(18),
@@ -152,35 +135,46 @@ class _JourneyStartedScreenState
 
             const SizedBox(height: 22),
 
-            // Start Journey Button
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 36,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 36),
               child: SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: 
-                Obx(() => ElevatedButton(
-                  onPressed: isJourneyStarted.value ? null : startJourney,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    disabledBackgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(35),),),
-                      child: Text(
-                        isJourneyStarted.value? 'Journey Started' : 'Start Journey',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          ),
-                          ),
-                          ),
+                child: Obx(
+                  () => ElevatedButton(
+                    onPressed: driverController.isStartingJourney.value
+                        ? null
+                        : startJourney,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      disabledBackgroundColor: primaryColor,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(35),
+                      ),
+                    ),
+                    child: driverController.isStartingJourney.value
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
                           )
+                        : const Text(
+                            'Start Journey',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
               ),
             ),
+
             const SizedBox(height: 45),
           ],
         ),

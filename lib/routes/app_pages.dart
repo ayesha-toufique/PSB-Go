@@ -1,8 +1,9 @@
 
 import 'package:get/get.dart';
-import 'package:psb_go/view/driver1/journey_start_screen.dart';
-import 'package:psb_go/view/driver1/live _tracking.dart';
-import 'package:psb_go/view/driver1/status_update.dart';
+import 'package:psb_go/view/driver/bus_selection_screen.dart';
+import 'package:psb_go/view/driver/journey_start_screen.dart';
+import 'package:psb_go/view/driver/live_tracking_screen.dart';
+import 'package:psb_go/view/driver/status_update_screen.dart';
 import 'package:psb_go/view/passenger/favourite_screen.dart';
 
 import 'app_routes.dart';
@@ -13,6 +14,8 @@ import '../view/passenger/passenger_home_screen.dart';
 import '../view/passenger/pickup_point_screen.dart';
 import '../view/passenger/drop_point_screen.dart';
 import '../view/passenger/live_map_screen.dart';
+import 'package:psb_go/view/driver/driver_home_screen.dart';
+import 'package:psb_go/view/driver/driver_profile_screen.dart';
 
 class AppPages {
   static final pages = [
@@ -32,6 +35,14 @@ class AppPages {
       name: AppRoutes.passengerHome,
       page: () => const PassengerHomeScreen(),
     ),
+    GetPage(
+  name: AppRoutes.driverHome,
+  page: () => DriverHomeScreen(),
+),
+GetPage(
+  name: AppRoutes.busSelection,
+  page: () => BusSelectionScreen(),
+),
     GetPage(
       name: AppRoutes.pickupPoint,
       page: () => const PickupPointScreen(),
@@ -68,5 +79,9 @@ class AppPages {
       name: AppRoutes.statusUpdate,
       page: () => const StatusUpdateScreen(),
     ),
+    GetPage(
+  name: AppRoutes.driverProfile,
+  page: () => const DriverProfileScreen(),
+),
   ];
 }

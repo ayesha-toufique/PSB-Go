@@ -1,13 +1,34 @@
+
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_model.dart';
 
 class AuthService {
-  // Android emulator: 10.0.2.2 points to your computer.
-  // For a physical phone, use your computer's local Wi-Fi IP.
-static const String baseUrl = 'http://localhost:5005/api';
+  // Keep your existing backend URL.
+  static const String baseUrl = 'http://localhost:5005/api';
+
+  // Convert backend response into Map safely.
+  Map<String, dynamic> _decodeResponse(String body) {
+    try {
+      final decoded = jsonDecode(body);
+
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+
+      throw Exception('Invalid server response.');
+    } catch (e) {
+      if (e is FormatException) {
+        throw Exception('Server returned an invalid response.');
+      }
+      rethrow;
+    }
+  }
+
+  // REGISTER
   Future<Map<String, dynamic>> register({
     required String name,
     required String email,
@@ -16,104 +37,182 @@ static const String baseUrl = 'http://localhost:5005/api';
     String? cnic,
     String? licenseNo,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/auth/register'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
+    try {
+      final body = {
         'name': name.trim(),
         'email': email.trim(),
         'password': password,
         'role': role,
-        if (role == 'driver') 'cnic': cnic,
-        if (role == 'driver') 'licenseNo': licenseNo,
-      }),
-    );
+      };
 
-    final data = jsonDecode(response.body);
+      // Optional driver details.
+      if (cnic != null && cnic.trim().isNotEmpty) {
+        body['cnic'] = cnic.trim();
+      }
 
-    if (response.statusCode == 201) {
-      await _saveSession(data);
-      return data;
+      if (licenseNo != null && licenseNo.trim().isNotEmpty) {
+        body['licenseNo'] = licenseNo.trim();
+      }
+
+      final response = await http.post(
+        Uri.parse('$baseUrl/auth/register'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode(body),
+      );
+
+      final data = _decodeResponse(response.body);
+
+      if (response.statusCode == 201) {
+        await _saveSession(data);
+        return data;
+      }
+
+      throw Exception(
+        data['message'] ?? 'Registration failed.',
+      );
+    } catch (e) {
+      throw Exception(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
     }
-
-    throw Exception(
-      data['message'] ?? 'Registration failed',
-    );
   }
 
+  // LOGIN
   Future<Map<String, dynamic>> login({
     required String email,
     required String password,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'email': email.trim(),
-        'password': password,
-      }),
-    );
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/auth/login'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({
+          'email': email.trim(),
+          'password': password,
+        }),
+      );
 
-    final data = jsonDecode(response.body);
+      final data = _decodeResponse(response.body);
 
-    if (response.statusCode == 200) {
-      await _saveSession(data);
-      return data;
+      if (response.statusCode == 200) {
+        await _saveSession(data);
+        return data;
+      }
+
+      throw Exception(
+        data['message'] ?? 'Login failed.',
+      );
+    } catch (e) {
+      throw Exception(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
     }
-
-    throw Exception(data['message'] ?? 'Login failed');
   }
 
-  Future<void> _saveSession(Map<String, dynamic> data) async {
+  // SAVE LOGIN SESSION
+  Future<void> _saveSession(
+    Map<String, dynamic> data,
+  ) async {
+    final token = data['token'];
+    final user = data['user'];
+
+    if (token == null || user == null) {
+      throw Exception('Token or user information missing.');
+    }
+
     final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString('token', data['token']);
+    await prefs.setString('token', token.toString());
+
     await prefs.setString(
       'user',
-      jsonEncode(data['user']),
+      jsonEncode(user),
     );
+
+    await prefs.setString(
+      'userName',
+      user['name']?.toString() ?? 'User',
+    );
+
+    await prefs.setString(
+      'userRole',
+      user['role']?.toString() ?? '',
+    );
+
     await prefs.setBool('isLoggedIn', true);
   }
 
+  // LOGOUT
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.remove('token');
     await prefs.remove('user');
+    await prefs.remove('userName');
+    await prefs.remove('userRole');
+
     await prefs.setBool('isLoggedIn', false);
   }
 
+  // GET TOKEN
   Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
+
     return prefs.getString('token');
   }
 
+  // GET SAVED USER
   Future<UserModel?> getSavedUser() async {
     final prefs = await SharedPreferences.getInstance();
+
     final userJson = prefs.getString('user');
 
-    if (userJson == null) return null;
-
-    return UserModel.fromJson(jsonDecode(userJson));
-  }
-
-  Future<Map<String, dynamic>> getMe() async {
-    final token = await getToken();
-
-    final response = await http.get(
-      Uri.parse('$baseUrl/auth/me'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-
-    final data = jsonDecode(response.body);
-
-    if (response.statusCode == 200) {
-      return data;
+    if (userJson == null || userJson.isEmpty) {
+      return null;
     }
 
-    throw Exception(data['message'] ?? 'Unable to load profile');
+    final userData = jsonDecode(userJson);
+
+    return UserModel.fromJson(userData);
+  }
+
+  // GET LOGGED-IN USER FROM BACKEND
+  Future<Map<String, dynamic>> getMe() async {
+    try {
+      final token = await getToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Please login again.');
+      }
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/auth/me'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      final data = _decodeResponse(response.body);
+
+      if (response.statusCode == 200) {
+        return data;
+      }
+
+      throw Exception(
+        data['message'] ?? 'Unable to load profile.',
+      );
+    } catch (e) {
+      throw Exception(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
+    }
   }
 }
