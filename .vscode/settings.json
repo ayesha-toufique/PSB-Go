@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-{
-    "cmake.sourceDirectory": "C:/Users/user/Desktop/flutter_workplace/PSB-Go/linux"
-}
-=======
 {
   "search.exclude": {
     "**/.sst": true
@@ -26,4 +21,3 @@
     "runOn": "folderOpen"
   }
 }
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
