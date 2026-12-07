@@ -53,7 +53,7 @@ class RouteDetailsScreen extends GetView<RouteDetailsController> {
 
               const SizedBox(height: 15),
 
-              // Route name
+
               _infoCard(
                 context,
                 icon: Icons.route,
@@ -63,7 +63,7 @@ class RouteDetailsScreen extends GetView<RouteDetailsController> {
 
               const SizedBox(height: 15),
 
-              // Route description
+ 
               _infoCard(
                 context,
                 icon: Icons.info_outline,
@@ -149,7 +149,6 @@ class RouteDetailsScreen extends GetView<RouteDetailsController> {
         ),
       ),
 
-      // Continue button
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),

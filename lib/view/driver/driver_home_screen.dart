@@ -3,17 +3,22 @@ import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
 import '../../controllers/driver/driver_controller.dart';
+import '../../controllers/theme_controller.dart';
 import '../../routes/app_routes.dart';
 
 class DriverHomeScreen extends StatelessWidget {
   DriverHomeScreen({super.key});
 
   final DriverController controller = Get.find<DriverController>();
+  final ThemeController themeController = Get.find<ThemeController>();
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Obx(
           () => SingleChildScrollView(
@@ -32,24 +37,34 @@ class DriverHomeScreen extends StatelessWidget {
                       color: AppColors.brandTeal,
                     ),
                     const SizedBox(width: 10),
-                    const Text(
+                    Text(
                       'PSB-Go',
                       style: TextStyle(
                         fontSize: 25,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.lightPrimaryText,
+                        color: colors.onSurface,
                       ),
                     ),
                     const Spacer(),
 
-                    // Driver Profile Button
+                    IconButton(
+                      onPressed: themeController.toggleTheme,
+                      icon: Icon(
+                        isDark
+                            ? Icons.light_mode_outlined
+                            : Icons.dark_mode_outlined,
+                        color: colors.onSurface,
+                        size: 25,
+                      ),
+                    ),
+
                     IconButton(
                       onPressed: () {
                         Get.toNamed(AppRoutes.driverProfile);
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.person_outline_rounded,
-                        color: AppColors.lightPrimaryText,
+                        color: colors.onSurface,
                         size: 28,
                       ),
                     ),
@@ -60,10 +75,10 @@ class DriverHomeScreen extends StatelessWidget {
 
                 Text(
                   'Hello, ${controller.driverName.value} 👋',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 25,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.lightPrimaryText,
+                    color: colors.onSurface,
                   ),
                 ),
 
@@ -89,27 +104,27 @@ class DriverHomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 25),
 
-                const Center(
+                Center(
                   child: Text(
                     'Your Journey Starts Here!',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.lightPrimaryText,
+                      color: colors.onSurface,
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
-                const Text(
+                Text(
                   'Select your assigned bus to view your route and duty details.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 17,
                     height: 1.5,
-                    color: AppColors.lightSecondaryText,
+                    color: colors.onSurface.withOpacity(0.7),
                   ),
                 ),
 
@@ -119,12 +134,14 @@ class DriverHomeScreen extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD0F3EB),
+                    color: isDark
+                        ? AppColors.darkSurface
+                        : const Color(0xFFD0F3EB),
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 27,
                         backgroundColor: AppColors.brandTeal,
                         child: Icon(
@@ -133,7 +150,7 @@ class DriverHomeScreen extends StatelessWidget {
                           size: 30,
                         ),
                       ),
-                      SizedBox(width: 16),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,16 +160,16 @@ class DriverHomeScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.lightPrimaryText,
+                                color: colors.onSurface,
                               ),
                             ),
-                            SizedBox(height: 8),
+                            const SizedBox(height: 8),
                             Text(
                               'Please select your assigned bus to continue.',
                               style: TextStyle(
                                 fontSize: 14,
                                 height: 1.4,
-                                color: AppColors.lightPrimaryText,
+                                color: colors.onSurface,
                               ),
                             ),
                           ],
@@ -173,7 +190,6 @@ class DriverHomeScreen extends StatelessWidget {
                     ),
                   ),
 
-                // Select Your Bus Button
                 SizedBox(
                   width: double.infinity,
                   height: 65,
@@ -214,7 +230,6 @@ class DriverHomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 15),
 
-                // Status Update Button
                 SizedBox(
                   width: double.infinity,
                   height: 58,

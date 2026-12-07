@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,9 +18,7 @@ class JourneyStartedScreen extends StatelessWidget {
 
   final DriverController driverController = Get.find<DriverController>();
 
-  static const Color darkBlue = Color(0xFF0B3558);
   static const Color primaryColor = Color(0xFF00B995);
-  static const Color backgroundColor = Color(0xFFEAF8FC);
 
   Future<void> startJourney() async {
     final success = await driverController.startJourney();
@@ -33,8 +30,10 @@ class JourneyStartedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -44,9 +43,9 @@ class JourneyStartedScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 12, top: 8),
                 child: IconButton(
                   onPressed: () => Get.back(),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back,
-                    color: darkBlue,
+                    color: colors.onSurface,
                     size: 25,
                   ),
                 ),
@@ -71,13 +70,13 @@ class JourneyStartedScreen extends StatelessWidget {
 
             const SizedBox(height: 23),
 
-            const Text(
+            Text(
               'Ready to Start?',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: darkBlue,
+                color: colors.onSurface,
               ),
             ),
 
@@ -85,10 +84,10 @@ class JourneyStartedScreen extends StatelessWidget {
 
             Text(
               'Route $routeCode',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: darkBlue,
+                color: colors.onSurface,
               ),
             ),
 
@@ -99,10 +98,10 @@ class JourneyStartedScreen extends StatelessWidget {
               child: Text(
                 '$startLocation → $endLocation',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
-                  color: darkBlue,
+                  color: colors.onSurface,
                 ),
               ),
             ),
@@ -114,7 +113,7 @@ class JourneyStartedScreen extends StatelessWidget {
               height: 150,
               margin: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
-                color: const Color(0xFFD9F4F1),
+                color: colors.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(18),
               ),
               clipBehavior: Clip.antiAlias,
@@ -122,11 +121,11 @@ class JourneyStartedScreen extends StatelessWidget {
                 'assets/images/psb_bus_crop.png',
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
-                  return const Center(
+                  return Center(
                     child: Icon(
                       Icons.directions_bus,
                       size: 100,
-                      color: Color(0xFF078B70),
+                      color: colors.primary,
                     ),
                   );
                 },

@@ -47,7 +47,6 @@ class _StatusUpdateScreenState extends State<StatusUpdateScreen> {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                // Header
                 SizedBox(
                   height: 65,
                   child: Stack(
@@ -74,8 +73,7 @@ class _StatusUpdateScreenState extends State<StatusUpdateScreen> {
                     ],
                   ),
                 ),
-                  
-                // Status options
+
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -134,7 +132,6 @@ class _StatusUpdateScreenState extends State<StatusUpdateScreen> {
                   ),
                 ),
                   
-                // Update button
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
                   child: SizedBox(
