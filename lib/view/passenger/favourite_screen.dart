@@ -1,7 +1,5 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import '../../constants/app_colors.dart';
 import '../../controllers/passenger/favourite_controller.dart';
 import '../../routes/app_routes.dart';
@@ -32,23 +30,18 @@ class FavouriteScreen extends StatelessWidget {
         ),
         leading: IconButton(
           onPressed: Get.back,
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: colors.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: colors.onSurface),
         ),
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.brandRed,
-            ),
+            child: CircularProgressIndicator(color: AppColors.brandRed),
           );
         }
 
         if (controller.favourites.isEmpty) {
-          return _emptyState(colors);
+          return emptyState(colors);
         }
 
         return RefreshIndicator(
@@ -57,8 +50,7 @@ class FavouriteScreen extends StatelessWidget {
           child: ListView.separated(
             padding: const EdgeInsets.all(18),
             itemCount: controller.favourites.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(height: 14),
+            separatorBuilder: (_, __) => const SizedBox(height: 14),
             itemBuilder: (context, index) {
               final route = controller.favourites[index];
 
@@ -101,8 +93,7 @@ class FavouriteScreen extends StatelessWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   route.name,
@@ -120,8 +111,7 @@ class FavouriteScreen extends StatelessWidget {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: colors.onSurface
-                                        .withOpacity(0.6),
+                                    color: colors.onSurface.withOpacity(0.6),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -160,9 +150,7 @@ class FavouriteScreen extends StatelessWidget {
                             onPressed: () {
                               Get.toNamed(
                                 AppRoutes.pickupPoint,
-                                arguments: {
-                                  'route': route,
-                                },
+                                arguments: {'route': route},
                               );
                             },
                             child: const Text(
@@ -186,7 +174,7 @@ class FavouriteScreen extends StatelessWidget {
     );
   }
 
-  Widget _emptyState(ColorScheme colors) {
+  Widget emptyState(ColorScheme colors) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
@@ -228,7 +216,7 @@ class FavouriteScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
-              onPressed: () => Get.back(),
+              onPressed: () => Get.offNamed(AppRoutes.exploreRoutes),
               icon: const Icon(Icons.explore_outlined),
               label: const Text('Explore Routes'),
               style: ElevatedButton.styleFrom(

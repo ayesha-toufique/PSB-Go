@@ -109,6 +109,7 @@ class DriverController extends GetxController {
       isLoading.value = false;
     }
   }
+<<<<<<< HEAD
 
   RouteModel? routeForBus(BusModel bus) {
     if (bus.currentRouteId == null) return null;
@@ -122,6 +123,8 @@ class DriverController extends GetxController {
     return null;
   }
 
+=======
+>>>>>>> e265a217a00520d519de1b1436ad984523a003ae
   void selectBus(BusModel bus) {
     selectedBus.value = bus;
     selectedRoute.value = routeForBus(bus);

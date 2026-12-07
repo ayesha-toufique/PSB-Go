@@ -65,10 +65,16 @@ class DriverService {
     }
 
     return buses
+<<<<<<< HEAD
         .whereType<Map>()
         .map(
           (bus) => BusModel.fromJson(
             Map<String, dynamic>.from(bus),
+=======
+        .map(
+          (item) => BusModel.fromJson(
+            Map<String, dynamic>.from(item),
+>>>>>>> e265a217a00520d519de1b1436ad984523a003ae
           ),
         )
         .toList();
@@ -89,10 +95,16 @@ class DriverService {
     }
 
     return routes
+<<<<<<< HEAD
         .whereType<Map>()
         .map(
           (route) => RouteModel.fromJson(
             Map<String, dynamic>.from(route),
+=======
+        .map(
+          (item) => RouteModel.fromJson(
+            Map<String, dynamic>.from(item),
+>>>>>>> e265a217a00520d519de1b1436ad984523a003ae
           ),
         )
         .toList();

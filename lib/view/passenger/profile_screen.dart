@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -66,9 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final shouldLogout = await Get.dialog<bool>(
       AlertDialog(
         title: const Text('Logout'),
-        content: const Text(
-          'Are you sure you want to logout from PSB Go?',
-        ),
+        content: const Text('Are you sure you want to logout from PSB Go?'),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
@@ -103,10 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => isLoggingOut = false);
 
-      Get.snackbar(
-        'Logout Error',
-        'Unable to logout. Please try again.',
-      );
+      Get.snackbar('Logout Error', 'Unable to logout. Please try again.');
     }
   }
 
@@ -125,8 +119,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           : AppColors.lightBackgroundEnd,
       appBar: AppBar(
         backgroundColor: colors.surface,
-        elevation: 0,
-        automaticallyImplyLeading: false,
+        // elevation: 0,
+        // automaticallyImplyLeading: false,
         title: Text(
           'My Profile',
           style: TextStyle(
@@ -137,9 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       body: isLoading
           ? const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.brandRed,
-              ),
+              child: CircularProgressIndicator(color: AppColors.brandRed),
             )
           : RefreshIndicator(
               onRefresh: loadProfile,
@@ -163,12 +155,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         CircleAvatar(
                           radius: 42,
-                          backgroundColor:
-                              AppColors.brandRed.withOpacity(0.12),
+                          backgroundColor: AppColors.brandRed.withOpacity(0.12),
                           child: Text(
-                            name.isNotEmpty
-                                ? name[0].toUpperCase()
-                                : 'P',
+                            name.isNotEmpty ? name[0].toUpperCase() : 'P',
                             style: const TextStyle(
                               color: AppColors.brandRed,
                               fontSize: 32,
@@ -260,17 +249,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-
                   _actionTile(
                     icon: Icons.notifications_none_rounded,
                     title: 'Announcements',
                     subtitle: 'View service updates',
                     colors: colors,
                     onTap: () {
-                      Get.snackbar(
-                        'Announcements',
-                        'We will connect this screen next.',
-                      );
+                      Get.toNamed(AppRoutes.announcements);
                     },
                   ),
 
@@ -300,9 +285,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             )
                           : const Icon(Icons.logout_rounded),
-                      label: Text(
-                        isLoggingOut ? 'Logging out...' : 'Logout',
-                      ),
+                      label: Text(isLoggingOut ? 'Logging out...' : 'Logout'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.brandRed,
                         foregroundColor: Colors.white,
@@ -384,32 +367,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
+      child: Material(
         color: colors.surface,
         borderRadius: BorderRadius.circular(14),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(icon, color: AppColors.brandRed),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: colors.onSurface,
-            fontWeight: FontWeight.w600,
-            fontSize: 13,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(icon, color: AppColors.brandRed),
+          title: Text(
+            title,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
           ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(
-            color: colors.onSurface.withOpacity(0.55),
-            fontSize: 11,
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(
+              color: colors.onSurface.withOpacity(0.55),
+              fontSize: 11,
+            ),
           ),
-        ),
-        trailing: Icon(
-          Icons.arrow_forward_ios_rounded,
-          size: 15,
-          color: colors.onSurface.withOpacity(0.5),
+          trailing: Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 15,
+            color: colors.onSurface.withOpacity(0.5),
+          ),
         ),
       ),
     );

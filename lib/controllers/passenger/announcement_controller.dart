@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../models/announcement_model.dart';
-import 'package:psb_go/services/announcement_services.dart';
+import '../../services/announcement_service.dart';
 
 class AnnouncementController extends GetxController {
   final AnnouncementService _service = AnnouncementService();
@@ -49,7 +49,8 @@ class AnnouncementController extends GetxController {
           announcement.title.toLowerCase().contains(query) ||
           announcement.message.toLowerCase().contains(query);
 
-      final matchesFilter = selectedFilter.value == 'all' ||
+      final matchesFilter =
+          selectedFilter.value == 'all' ||
           announcement.type == selectedFilter.value;
 
       return matchesSearch && matchesFilter;

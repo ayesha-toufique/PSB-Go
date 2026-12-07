@@ -1,11 +1,13 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../constants/app_colors.dart';
 import '../../models/route_model.dart';
 import '../../controllers/passenger/favourite_controller.dart';
 import '../../routes/app_routes.dart';
+
 class LiveMapScreen extends StatelessWidget {
   const LiveMapScreen({super.key});
 
@@ -14,10 +16,28 @@ class LiveMapScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final args = Get.arguments as Map<String, dynamic>;
-    final route = args['route'] as RouteModel;
-    final pickup = args['pickup'] as RouteStop;
-    final dropoff = args['dropoff'] as RouteStop;
+    final arguments = Get.arguments;
+    if (arguments is! Map ||
+        arguments['route'] is! RouteModel ||
+        arguments['pickup'] is! RouteStop ||
+        arguments['dropoff'] is! RouteStop) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Live Map')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Choose a route, pickup point and drop-off point to view your journey.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final route = arguments['route'] as RouteModel;
+    final pickup = arguments['pickup'] as RouteStop;
+    final dropoff = arguments['dropoff'] as RouteStop;
     final favouriteController = Get.find<FavouriteController>();
     return Scaffold(
       backgroundColor: isDark
@@ -28,10 +48,7 @@ class LiveMapScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           onPressed: Get.back,
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: colors.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: colors.onSurface),
         ),
         title: Text(
           'Live Map',
@@ -42,18 +59,15 @@ class LiveMapScreen extends StatelessWidget {
           ),
         ),
         actions: [
-  IconButton(
-    tooltip: 'Favourite Routes',
-    onPressed: () {
-      Get.toNamed(AppRoutes.favourites);
-    },
-    icon: Icon(
-      Icons.favorite_rounded,
-      color: AppColors.brandRed,
-    ),
-  ),
-  const SizedBox(width: 8),
-],
+          IconButton(
+            tooltip: 'Favourite Routes',
+            onPressed: () {
+              Get.toNamed(AppRoutes.favourites);
+            },
+            icon: Icon(Icons.favorite_rounded, color: AppColors.brandRed),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SafeArea(
         child: Column(
@@ -78,53 +92,20 @@ class LiveMapScreen extends StatelessWidget {
                                 : AppColors.lightBorder,
                           ),
                         ),
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: CustomPaint(
-                                painter: _MapPlaceholderPainter(
-                                  isDark: isDark,
-                                ),
-                              ),
-                            ),
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: colors.surface.withOpacity(0.94),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.map_outlined,
-                                      size: 36,
-                                      color: AppColors.brandRed,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      'Map integration coming next',
-                                      style: TextStyle(
-                                        color: colors.onSurface,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'Real GPS coordinates are required',
-                                      style: TextStyle(
-                                        color: colors.onSurface
-                                            .withOpacity(0.6),
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                        child: FlutterMap(
+                        options: MapOptions(
+                          initialCenter: LatLng(24.8607, 67.0011),
+                          initialZoom: 11,
                         ),
+                        children: [
+                          TileLayer(
+                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            userAgentPackageName: 'msa.psb.go.com',
+                          ),
+                          MarkerLayer(markers: []),
+                        ],
+                      ),
+
                       ),
                     ),
 
@@ -220,35 +201,23 @@ class LiveMapScreen extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                  child: Obx(() {
-                    final isSaved =
-                        favouriteController.isFavourite(route.id);
+                    child: Obx(() {
+                      final isSaved = favouriteController.isFavourite(route.id);
 
-                    return _bottomFeature(
-                      icon: isSaved
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      title: 'Favourite',
-                      value: isSaved ? 'Saved' : 'Save route',
-                      colors: colors,
-                      onTap: () {
-                        favouriteController.toggleFavourite(route);
-                      },
-                    );
-                  }),
-                ),
-                  Expanded(
-                    child: _bottomFeature(
-                      icon: Icons.people_outline_rounded,
-                      title: 'Ride Share',
-                      value: 'Connect',
-                      colors: colors,
-                      onTap: () => _showMessage(
-                        'Ride Share',
-                        'Ride sharing will be implemented next.',
-                      ),
-                    ),
+                      return _bottomFeature(
+                        icon: isSaved
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        title: 'Favourite',
+                        value: isSaved ? 'Saved' : 'Save route',
+                        colors: colors,
+                        onTap: () {
+                          favouriteController.toggleFavourite(route);
+                        },
+                      );
+                    }),
                   ),
+
                 ],
               ),
             ),
@@ -307,18 +276,11 @@ class LiveMapScreen extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: 5,
-          horizontal: 2,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: AppColors.brandRed,
-              size: 23,
-            ),
+            Icon(icon, color: AppColors.brandRed, size: 23),
             const SizedBox(height: 7),
             Text(
               title,
@@ -353,54 +315,5 @@ class LiveMapScreen extends StatelessWidget {
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.all(14),
     );
-  }
-}
-
-class _MapPlaceholderPainter extends CustomPainter {
-  final bool isDark;
-
-  _MapPlaceholderPainter({required this.isDark});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final roadPaint = Paint()
-      ..color = isDark
-          ? Colors.white.withOpacity(0.08)
-          : Colors.white.withOpacity(0.9)
-      ..strokeWidth = 12
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final routePaint = Paint()
-      ..color = AppColors.brandRed
-      ..strokeWidth = 4
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final road1 = Path()
-      ..moveTo(0, size.height * 0.25)
-      ..lineTo(size.width * 0.4, size.height * 0.4)
-      ..lineTo(size.width, size.height * 0.2);
-
-    final road2 = Path()
-      ..moveTo(size.width * 0.2, 0)
-      ..lineTo(size.width * 0.5, size.height)
-      ..lineTo(size.width * 0.8, size.height * 0.6);
-
-    canvas.drawPath(road1, roadPaint);
-    canvas.drawPath(road2, roadPaint);
-
-    final routePath = Path()
-      ..moveTo(size.width * 0.2, size.height * 0.75)
-      ..lineTo(size.width * 0.42, size.height * 0.55)
-      ..lineTo(size.width * 0.65, size.height * 0.48)
-      ..lineTo(size.width * 0.82, size.height * 0.22);
-
-    canvas.drawPath(routePath, routePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MapPlaceholderPainter oldDelegate) {
-    return oldDelegate.isDark != isDark;
   }
 }

@@ -81,6 +81,7 @@ class AuthController extends GetxController {
 
       final prefs = await SharedPreferences.getInstance();
 
+<<<<<<< HEAD
       await prefs.setString(
         'userName',
         user['name']?.toString() ?? 'User',
@@ -111,6 +112,21 @@ class AuthController extends GetxController {
         );
       }
 
+=======
+      Get.snackbar('Success', result['message'] ?? 'Login successful');
+      if (nextStep == 'driver_verification') {
+  Get.offAllNamed(AppRoutes.driverVerification);
+} else if (nextStep == 'driver_dashboard') {
+  Get.offAllNamed(AppRoutes.driverHome);
+} else if (nextStep == 'passenger_home') {
+  Get.offAllNamed(AppRoutes.passengerHome);
+} else {
+  Get.snackbar(
+    'Login Error',
+    'Unable to identify your account role.',
+  );
+}
+>>>>>>> e265a217a00520d519de1b1436ad984523a003ae
     } catch (e) {
       Get.snackbar(
         'Login Error',

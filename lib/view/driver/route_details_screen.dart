@@ -1,237 +1,397 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:psb_go/routes/app_routes.dart';
+import 'package:flutter_map/flutter_map.dart';
 
-import '../../controllers/driver/route_details_controller.dart';
-import '../../controllers/driver/driver_controller.dart';
+import 'package:psb_go/controllers/driver/route_details_controller.dart';
 
 class RouteDetailsScreen extends GetView<RouteDetailsController> {
   final String routeCode;
 
+  final WidgetBuilder? nextScreenBuilder;
+
   const RouteDetailsScreen({
     super.key,
     required this.routeCode,
+    this.nextScreenBuilder,
   });
+
+  static const Color darkBlue = Color(0xFF0B3558);
+  static const Color primaryColor = Color(0xFF00B995);
+  static const Color backgroundColor = Color(0xFFEAF8FC);
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final driverController = Get.find<DriverController>();
+    final c = controller;
+
+    final routeMap = c.routeMap;
 
     return Scaffold(
-      backgroundColor: colors.surface,
+      backgroundColor: backgroundColor,
 
-      appBar: AppBar(
-        title: const Text(
-          'Route Details',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        backgroundColor: colors.surface,
-        foregroundColor: colors.onSurface,
-        elevation: 0,
-      ),
-
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Selected bus
-              Obx(() {
-                final bus = driverController.selectedBus.value;
-
-                return _infoCard(
-                  context,
-                  icon: Icons.directions_bus,
-                  title: 'Assigned Bus',
-                  value: bus?.registrationNumber ?? 'Not available',
-                );
-              }),
-
-              const SizedBox(height: 15),
-
-
-              _infoCard(
-                context,
-                icon: Icons.route,
-                title: 'Route',
-                value: controller.route.name,
-              ),
-
-              const SizedBox(height: 15),
-
- 
-              _infoCard(
-                context,
-                icon: Icons.info_outline,
-                title: 'Description',
-                value: controller.description.isEmpty
-                    ? 'No description available'
-                    : controller.description,
-              ),
-
-              const SizedBox(height: 25),
-
-              Text(
-                'Route Overview',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: colors.onSurface,
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: _summaryCard(
-                      context,
-                      'Starting Point',
-                      controller.startPoint,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _summaryCard(
-                      context,
-                      'Destination',
-                      controller.endPoint,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 25),
-
-              Text(
-                'Route Stops (${controller.totalStops})',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: colors.onSurface,
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              if (controller.stops.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const Text(
-                    'No stops available for this route.',
-                    textAlign: TextAlign.center,
-                  ),
-                )
-              else
-                ...controller.stops.map(
-                  (stop) => _stopTile(
-                    context,
-                    stop.name,
-                    stop.order,
-                    stop == controller.stops.first,
-                    stop == controller.stops.last,
-                  ),
-                ),
-
-              const SizedBox(height: 15),
-            ],
-          ),
-        ),
-      ),
-
+      // Bottom buttons
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-          child: SizedBox(
-            width: double.infinity,
-            height: 55,
-            child: ElevatedButton(
-              onPressed: () {
-                Get.toNamed(
-                  AppRoutes.journeyStart,
-                  arguments: {
-                    'routeCode': controller.route.name,
-                    'startLocation': controller.startPoint,
-                    'endLocation': controller.endPoint,
-                  },
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Continue',
+          padding: const EdgeInsets.fromLTRB(
+            22,
+            12,
+            22,
+            20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // View Live Tracking
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: c.openLiveTracking,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(35),
+                    ),
+                  ),
+                  child: const Text(
+                    'View Live Tracking',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(width: 10),
-                  Icon(Icons.arrow_forward),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Continue
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton(
+                  onPressed: () {
+                    c.continueToNext(
+                      context,
+                      nextScreenBuilder,
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: darkBlue,
+                    side: const BorderSide(
+                      color: primaryColor,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(35),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Continue',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 10),
+                      Icon(
+                        Icons.arrow_forward,
+                        size: 22,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 15,
+                vertical: 12,
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: c.goBack,
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: darkBlue,
+                    ),
+                  ),
+
+                  const Expanded(
+                    child: Text(
+                      'Route Details',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: darkBlue,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 48),
                 ],
               ),
             ),
-          ),
+
+            // Route details content
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
+                child: Column(
+                  children: [
+                    // Selected route card
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            height: 48,
+                            width: 48,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE4F6FF),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.directions_bus_outlined,
+                              color: Color(0xFF00A6B5),
+                              size: 30,
+                            ),
+                          ),
+
+                          const SizedBox(width: 16),
+
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Route ${c.routeCode}',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: darkBlue,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 5),
+
+                                Text(
+                                  '${c.startPoint} → ${c.endPoint}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: darkBlue,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const Icon(
+                            Icons.chevron_right,
+                            color: primaryColor,
+                            size: 27,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    // Distance and stops
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildInfoCard(
+                            title: 'Total Distance',
+                            value: c.distance,
+                          ),
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        Expanded(
+                          child: _buildInfoCard(
+                            title: 'Total Stops',
+                            value: c.totalStops.toString(),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Route map
+                    _buildRouteMap(c),
+
+                    const SizedBox(height: 30),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _infoCard(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String value,
-  }) {
-    final colors = Theme.of(context).colorScheme;
+  // Route map
+  Widget _buildRouteMap(
+    RouteDetailsController c,
+  ) {
+    final routeMap = c.routeMap;
+
+    if (routeMap == null || routeMap.points.isEmpty) {
+      return Container(
+        height: 180,
+        width: double.infinity,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFFDCEBF0),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Text(
+          'Route map not available',
+          style: TextStyle(
+            color: darkBlue,
+          ),
+        ),
+      );
+    }
 
     return Container(
+      height: 180,
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          Icon(icon, size: 30, color: colors.primary),
-          const SizedBox(width: 15),
-          Expanded(
+          FlutterMap(
+            mapController: c.mapController,
+            options: MapOptions(
+              initialCenter: routeMap.points.first,
+              initialZoom: c.mapZoom,
+              minZoom: 5,
+              maxZoom: 18,
+            ),
+            children: [
+              // OpenStreetMap
+              TileLayer(
+                urlTemplate:
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.example.psb_go',
+              ),
+
+              // Route line
+              PolylineLayer(
+                polylines: [
+                  Polyline(
+                    points: routeMap.points,
+                    strokeWidth: 4,
+                    color: primaryColor,
+                  ),
+                ],
+              ),
+
+              // Route markers
+              MarkerLayer(
+                markers: [
+                  // Start marker
+                  Marker(
+                    point: routeMap.points.first,
+                    width: 35,
+                    height: 35,
+                    child: const Icon(
+                      Icons.location_on,
+                      color: Colors.green,
+                      size: 32,
+                    ),
+                  ),
+
+                  // End marker
+                  Marker(
+                    point: routeMap.points.last,
+                    width: 35,
+                    height: 35,
+                    child: const Icon(
+                      Icons.location_on,
+                      color: Colors.red,
+                      size: 32,
+                    ),
+                  ),
+
+                  // Bus stops
+                  ...routeMap.stopPoints.map(
+                    (point) => Marker(
+                      point: point,
+                      width: 18,
+                      height: 18,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: primaryColor,
+                            width: 3,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              // Map attribution
+              const RichAttributionWidget(
+                attributions: [
+                  TextSourceAttribution(
+                    'OpenStreetMap contributors',
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          // Zoom buttons
+          Positioned(
+            right: 8,
+            top: 8,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 13,
-                  ),
+                _mapZoomButton(
+                  icon: Icons.add,
+                  onTap: c.zoomIn,
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  value,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+
+                const SizedBox(height: 6),
+
+                _mapZoomButton(
+                  icon: Icons.remove,
+                  onTap: c.zoomOut,
                 ),
               ],
             ),
@@ -241,85 +401,65 @@ class RouteDetailsScreen extends GetView<RouteDetailsController> {
     );
   }
 
-  Widget _summaryCard(
-    BuildContext context,
-    String title,
-    String value,
-  ) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 12,
-              color: colors.onSurfaceVariant,
-            ),
+  // Zoom button
+  Widget _mapZoomButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      elevation: 3,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          height: 34,
+          width: 34,
+          child: Icon(
+            icon,
+            color: darkBlue,
+            size: 22,
           ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: colors.onSurface,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _stopTile(
-    BuildContext context,
-    String name,
-    int order,
-    bool isFirst,
-    bool isLast,
-  ) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
+  // Information card
+  Widget _buildInfoCard({
+    required String title,
+    required String value,
+  }) {
+    return Container(
+      height: 105,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircleAvatar(
-            radius: 17,
-            backgroundColor: colors.primary,
-            child: Icon(
-              isFirst
-                  ? Icons.play_arrow
-                  : isLast
-                      ? Icons.flag
-                      : Icons.location_on,
-              color: colors.onPrimary,
-              size: 19,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              name,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: colors.onSurface,
-              ),
-            ),
-          ),
           Text(
-            'Stop $order',
-            style: TextStyle(
-              fontSize: 12,
-              color: colors.onSurfaceVariant,
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: darkBlue,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+              color: darkBlue,
             ),
           ),
         ],

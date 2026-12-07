@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "msa.psb.go.app"
+    namespace = "msa.psb.go.com.psb_go"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "msa.psb.go.app"
+        applicationId = "msa.psb.go.com.psb_go"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
