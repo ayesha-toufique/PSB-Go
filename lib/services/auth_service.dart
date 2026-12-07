@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 
 class AuthService {
-<<<<<<< HEAD
   // Keep your existing backend URL.
   static const String baseUrl = 'http://localhost:5005/api';
 
@@ -30,10 +29,6 @@ class AuthService {
   }
 
   // REGISTER
-=======
-  static const String baseUrl =
-      'https://storage-annuity-washstand.ngrok-free.dev/api';
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
   Future<Map<String, dynamic>> register({
     required String name,
     required String email,
@@ -48,15 +43,7 @@ class AuthService {
         'email': email.trim(),
         'password': password,
         'role': role,
-<<<<<<< HEAD
       };
-=======
-        if (role == 'driver') 'cnic': cnic,
-        if (role == 'driver') 'licenseNo': licenseNo,
-      }),
-    );
-    print("URL====> $baseUrl/auth/register");
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
 
       // Optional driver details.
       if (cnic != null && cnic.trim().isNotEmpty) {
@@ -91,11 +78,6 @@ class AuthService {
         e.toString().replaceFirst('Exception: ', ''),
       );
     }
-<<<<<<< HEAD
-=======
-
-    throw Exception(data['message'] ?? 'Registration failed');
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
   }
 
   // LOGIN
@@ -103,7 +85,6 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-<<<<<<< HEAD
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/auth/login'),
@@ -118,15 +99,6 @@ class AuthService {
       );
 
       final data = _decodeResponse(response.body);
-=======
-    final response = await http.post(
-      Uri.parse('$baseUrl/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'email': email.trim(), 'password': password}),
-    );
-    print("URL====> $baseUrl/auth/login");
-    final data = jsonDecode(response.body);
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
 
       if (response.statusCode == 200) {
         await _saveSession(data);
@@ -156,7 +128,6 @@ class AuthService {
 
     final prefs = await SharedPreferences.getInstance();
 
-<<<<<<< HEAD
     await prefs.setString('token', token.toString());
 
     await prefs.setString(
@@ -174,10 +145,6 @@ class AuthService {
       user['role']?.toString() ?? '',
     );
 
-=======
-    await prefs.setString('token', data['token']);
-    await prefs.setString('user', jsonEncode(data['user']));
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
     await prefs.setBool('isLoggedIn', true);
   }
 
@@ -206,39 +173,14 @@ class AuthService {
 
     final userJson = prefs.getString('user');
 
-<<<<<<< HEAD
     if (userJson == null || userJson.isEmpty) {
       return null;
-=======
-    if (userJson == null) return null;
-
-    return UserModel.fromJson(jsonDecode(userJson));
-  }
-
-  Future<Map<String, dynamic>> getMe() async {
-    final token = await getToken();
-
-    final response = await http.get(
-      Uri.parse('$baseUrl/auth/me'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-    print("URL====> $baseUrl/auth/me");
-
-    final data = jsonDecode(response.body);
-
-    if (response.statusCode == 200) {
-      return data;
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
     }
 
     final userData = jsonDecode(userJson);
 
     return UserModel.fromJson(userData);
   }
-<<<<<<< HEAD
 
   // GET LOGGED-IN USER FROM BACKEND
   Future<Map<String, dynamic>> getMe() async {
@@ -273,6 +215,4 @@ class AuthService {
       );
     }
   }
-=======
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
 }

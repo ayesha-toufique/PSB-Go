@@ -8,12 +8,7 @@ import 'package:psb_go/constants/app_strings.dart';
 import 'package:psb_go/controllers/passenger/favourite_controller.dart';
 import 'package:psb_go/routes/app_routes.dart';
 import 'package:psb_go/utils/theme/app_theme.dart';
-<<<<<<< HEAD
 import 'package:psb_go/controllers/theme_controller.dart';
-=======
-
-import '../../utils/theme/theme_controller.dart';
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
 
 
 class StatusUpdateScreen extends StatefulWidget {
@@ -52,10 +47,7 @@ class _StatusUpdateScreenState extends State<StatusUpdateScreen> {
           child: SingleChildScrollView(
             child: Column(
               children: [
-<<<<<<< HEAD
-=======
                 // Header
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
                 SizedBox(
                   height: 65,
                   child: Stack(
@@ -82,12 +74,8 @@ class _StatusUpdateScreenState extends State<StatusUpdateScreen> {
                     ],
                   ),
                 ),
-<<<<<<< HEAD
-
-=======
                   
                 // Status options
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -146,10 +134,7 @@ class _StatusUpdateScreenState extends State<StatusUpdateScreen> {
                   ),
                 ),
                   
-<<<<<<< HEAD
-=======
                 // Update button
->>>>>>> e265a217a00520d519de1b1436ad984523a003ae
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
                   child: SizedBox(

@@ -21,7 +21,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   final DriverController driverController =
       Get.find<DriverController>();
 
-  // Original Karachi demo coordinates
+  // Karachi demo coordinates
   final LatLng busLocation = LatLng(24.8607, 67.0011);
   final LatLng pickupLocation = LatLng(24.8670, 67.0050);
   final LatLng destinationLocation = LatLng(24.8525, 67.0150);
@@ -38,16 +38,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isDark =
-        Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
-            // Header - Status button removed
+            // Header
             Container(
               height: 60,
               padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -55,31 +51,49 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Get.back(),
-                    icon: Icon(
+                    icon: const Icon(
                       Icons.arrow_back,
-                      color: colors.onSurface,
+                      color: Color(0xFF172B4D),
                     ),
                   ),
 
-                  Expanded(
+                  const Expanded(
                     child: Center(
                       child: Text(
                         'Live Tracking',
                         style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.bold,
-                          color: colors.onSurface,
+                          color: Color(0xFF172B4D),
                         ),
                       ),
                     ),
                   ),
 
-                  const SizedBox(width: 48),
+                  // Status Update button
+                  TextButton.icon(
+                    onPressed: () {
+                      Get.toNamed(AppRoutes.statusUpdate);
+                    },
+                    icon: const Icon(
+                      Icons.edit_location_alt,
+                      size: 18,
+                    ),
+                    label: const Text(
+                      'Status',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF078B70),
+                    ),
+                  ),
                 ],
               ),
             ),
 
-            // Original OpenStreetMap
+            // Map
             Expanded(
               child: Stack(
                 children: [
@@ -98,7 +112,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         userAgentPackageName: 'com.example.psb_go',
                       ),
 
-                      // Original route line
+                      // Route line
                       PolylineLayer(
                         polylines: [
                           Polyline(
@@ -115,6 +129,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         ],
                       ),
 
+                      // Map markers
                       MarkerLayer(
                         markers: [
                           Marker(
@@ -134,9 +149,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                             height: 55,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: isDark
-                                    ? colors.surface
-                                    : Colors.white,
+                                color: Colors.white,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: const Color(0xFF2478E5),
@@ -175,7 +188,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     ],
                   ),
 
-        
+                  // Zoom buttons
                   Positioned(
                     right: 15,
                     top: 15,
@@ -183,8 +196,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       children: [
                         FloatingActionButton.small(
                           heroTag: 'zoom_in',
-                          backgroundColor: colors.surface,
-                          foregroundColor: colors.onSurface,
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFF172B4D),
                           onPressed: () {
                             currentZoom =
                                 (currentZoom + 1).clamp(5.0, 18.0);
@@ -201,8 +214,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
                         FloatingActionButton.small(
                           heroTag: 'zoom_out',
-                          backgroundColor: colors.surface,
-                          foregroundColor: colors.onSurface,
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFF172B4D),
                           onPressed: () {
                             currentZoom =
                                 (currentZoom - 1).clamp(5.0, 18.0);
@@ -218,6 +231,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     ),
                   ),
 
+                  // Bus information and End Journey
                   Positioned(
                     left: 14,
                     right: 14,
@@ -225,13 +239,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: colors.surface,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(
-                              isDark ? 0.35 : 0.15,
-                            ),
+                            color: Colors.black.withOpacity(0.15),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
@@ -246,9 +258,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                 height: 48,
                                 width: 48,
                                 decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0xFF263B59)
-                                      : const Color(0xFFEAF2FF),
+                                  color: const Color(0xFFEAF2FF),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Icon(
@@ -267,13 +277,16 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
                                   final tripBus = trip?['bus'];
 
-                                  final busName = tripBus is Map
-                                      ? tripBus['registrationNumber']
-                                              ?.toString() ??
-                                          'Bus'
-                                      : driverController.selectedBus.value
-                                              ?.registrationNumber ??
-                                          'Bus';
+                                  final busName =
+                                      tripBus is Map
+                                          ? tripBus['registrationNumber']
+                                                  ?.toString() ??
+                                              'Bus'
+                                          : driverController
+                                                  .selectedBus
+                                                  .value
+                                                  ?.registrationNumber ??
+                                              'Bus';
 
                                   return Column(
                                     crossAxisAlignment:
@@ -281,20 +294,20 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                     children: [
                                       Text(
                                         busName,
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
-                                          color: colors.onSurface,
+                                          color: Color(0xFF172B4D),
                                         ),
                                       ),
 
                                       const SizedBox(height: 5),
 
-                                      Text(
+                                      const Text(
                                         'Your bus is on the way',
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: colors.onSurfaceVariant,
+                                          color: Colors.grey,
                                         ),
                                       ),
                                     ],
@@ -308,9 +321,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                   vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0xFF17452E)
-                                      : const Color(0xFFE7F7EC),
+                                  color: const Color(0xFFE7F7EC),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: const Row(
@@ -324,7 +335,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                     Text(
                                       'On Route',
                                       style: TextStyle(
-                                        color: Color(0xFF28A745),
+                                        color: Color(0xFF218838),
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -337,6 +348,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
                           const SizedBox(height: 16),
 
+                          // End Journey button
                           Obx(
                             () => SizedBox(
                               width: double.infinity,
@@ -355,9 +367,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                           strokeWidth: 2,
                                         ),
                                       )
-                                    : const Icon(
-                                        Icons.stop_circle_outlined,
-                                      ),
+                                    : const Icon(Icons.stop_circle_outlined),
                                 label: const Text(
                                   'End Journey',
                                   style: TextStyle(
@@ -366,7 +376,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFE53935),
+                                  backgroundColor:
+                                      const Color(0xFFE53935),
                                   foregroundColor: Colors.white,
                                   disabledBackgroundColor:
                                       const Color(0xFFE57373),
