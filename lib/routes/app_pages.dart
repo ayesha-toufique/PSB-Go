@@ -3,6 +3,7 @@ import 'package:psb_go/view/driver/bus_selection_screen.dart';
 import 'package:psb_go/view/driver/journey_start_screen.dart';
 import 'package:psb_go/view/driver/live_tracking_screen.dart';
 import 'package:psb_go/view/driver/status_update_screen.dart';
+import 'package:psb_go/view/onboarding_screen.dart';
 import 'package:psb_go/view/passenger/favourite_screen.dart';
 import 'app_routes.dart';
 import '../view/splash_screen.dart';
@@ -21,6 +22,10 @@ class AppPages {
       name: AppRoutes.splash,
       page: () => const SplashScreen(),
     ),
+        GetPage(
+  name: AppRoutes.onboarding,
+  page: () => const OnboardingScreen(),
+),
     GetPage(
       name: AppRoutes.login,
       page: () => const LoginScreen(),

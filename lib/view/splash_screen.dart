@@ -20,7 +20,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
-        Get.offNamed(AppRoutes.login);
+        Get.offNamed(AppRoutes.onboarding);
       }
     });
   }

@@ -7,8 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 
 class AuthService {
-  // Keep your existing backend URL.
-  static const String baseUrl = 'http://localhost:5005/api';
+  // On a physical Android phone, use the computer's Wi-Fi IP address.
+  // Change API_BASE_URL when the computer's IP address changes.
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://172.16.19.119:5005/api',
+  );
 
   // Convert backend response into Map safely.
   Map<String, dynamic> _decodeResponse(String body) {
@@ -66,7 +70,6 @@ class AuthService {
       final data = _decodeResponse(response.body);
 
       if (response.statusCode == 201) {
-        await _saveSession(data);
         return data;
       }
 
