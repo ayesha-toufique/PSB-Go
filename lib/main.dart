@@ -7,10 +7,13 @@ import 'controllers/theme_controller.dart';
 import 'controllers/driver/driver_controller.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
-
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   Get.put(ThemeController(), permanent: true);
   Get.put(FavouriteController(), permanent: true);
   Get.put(DriverController(), permanent: true);

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "293847246635",
+    "project_id": "psb-go-81d36",
+    "storage_bucket": "psb-go-81d36.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:293847246635:android:6ecc1480025fbc2dfb876e",
+        "android_client_info": {
+          "package_name": "msa.psb.go.com.psb_go"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkOlolkBYgo8miLn0OKqwYRPqy_mdrQiE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
